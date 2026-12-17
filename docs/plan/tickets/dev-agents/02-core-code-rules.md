@@ -1,7 +1,8 @@
 # 02 — Core Code Rules CR-001–CR-012 and default layout
 
 - **Date:** 2026-12-17
-- **Status:** ready
+- **Status:** done
+- **Selesai:** 2026-12-17 · ss-agents@uncommitted
 - **Blocked by:** 01 — Installer tracer: add-be-dev-agent, install.mjs and sync-task
 - **Source:** docs/spec/dev-agents.md, docs/prd.md
 
@@ -13,7 +14,7 @@ Add the default layout as its own Code Rule (R20). The Installer writes the fold
 
 ## Acceptance criteria
 
-- [ ] Seam B test: after the Installer runs, `docs/code-rules/` holds the 12 rules and the layout rule; a re-run leaves an edited rule unchanged.
-- [ ] Every rule file has all five sections and a `Severity` of FAIL or WARN, checked by a test over the shared files.
-- [ ] Every rule's `Contoh` has a Node, a PHP and a Go example.
-- [ ] Rule IDs are unique and match their file names.
+- [x] Seam B test: after the Installer runs, `docs/code-rules/` holds the 12 rules and the layout rule; a re-run leaves an edited rule unchanged.
+- [x] Every rule file has all five sections and a `Severity` of FAIL or WARN, checked by a test over the shared files.
+- [x] Every rule's `Contoh` has a Node, a PHP and a Go example.
+- [x] Rule IDs are unique and match their file names.

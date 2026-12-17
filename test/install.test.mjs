@@ -62,3 +62,14 @@ test('add-be-dev-agent SKILL.md disables model invocation', () => {
   const skill = readFileSync(join(import.meta.dirname, '..', 'skills', 'add-be-dev-agent', 'SKILL.md'), 'utf8');
   assert.match(skill, /^disable-model-invocation: true$/m);
 });
+
+test('installs the 13 Code Rules; an edited rule survives a re-run', () => {
+  const dir = project();
+  run(dir);
+  const rules = join(dir, 'docs/code-rules');
+  assert.equal(readdirSync(rules).length, 13);
+  const f = join(rules, 'cr-001-dependency-direction.md');
+  writeFileSync(f, 'edited by team\n');
+  run(dir);
+  assert.equal(readFileSync(f, 'utf8'), 'edited by team\n');
+});
