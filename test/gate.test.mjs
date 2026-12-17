@@ -54,13 +54,21 @@ const cov = (fmt, covered, extra, changed = [files[fmt]]) => {
   return JSON.parse(spawnSync('node', [gate, 'coverage', f, ...changed], { encoding: 'utf8' }).stdout);
 };
 
-test('coverage boundaries per format: 70 PASS, 69 WARN, 50 WARN, 49 FAIL', () => {
-  for (const fmt of Object.keys(reports))
-    for (const [c, v] of [[70, 'PASS'], [69, 'WARN'], [50, 'WARN'], [49, 'FAIL']]) {
-      const r = cov(fmt, c);
-      assert.equal(r.verdict, v, `${fmt} ${c}`);
-      assert.equal(r.percentage, c, `${fmt} ${c}`);
-    }
+const boundaries = [[70, 'PASS'], [69, 'WARN'], [50, 'WARN'], [49, 'FAIL']];
+for (const fmt of Object.keys(reports))
+  for (const [c, v] of boundaries) {
+    test(`${fmt} coverage ${c}% gives verdict ${v}`, () => assert.equal(cov(fmt, c).verdict, v));
+    test(`${fmt} coverage ${c}% reports percentage ${c}`, () => assert.equal(cov(fmt, c).percentage, c));
+  }
+
+test('a non-numeric --pass or --warn is refused', () => {
+  const f = join(mkdtempSync(join(tmpdir(), 'cov-')), 'report');
+  writeFileSync(f, reports.lcov(files.lcov, 70));
+  for (const flag of ['--pass', '--warn']) {
+    const r = spawnSync('node', [gate, 'coverage', flag, 'abc', f, files.lcov], { encoding: 'utf8' });
+    assert.equal(r.status, 2, flag);
+    assert.match(r.stderr, new RegExp(`${flag} must be a number`));
+  }
 });
 
 test('files outside domain and application do not change the percentage', () => {

@@ -86,6 +86,11 @@ if (process.argv[1] === import.meta.filename) {
   const layers = layersJson ? JSON.parse(layersJson) : undefined;
   const pass = opt('--pass');
   const warn = opt('--warn');
+  for (const [name, v] of [['--pass', pass], ['--warn', warn]])
+    if (v !== undefined && !Number.isFinite(+v)) {
+      console.error(`${name} must be a number, got "${v}"`);
+      process.exit(2);
+    }
   if (cmd === 'changes') console.log(JSON.stringify(changes(args, layers)));
   else
     console.log(
