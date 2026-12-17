@@ -1,7 +1,10 @@
 # 01 — Installer tracer: add-be-dev-agent, install.mjs and sync-task
 
 - **Date:** 2026-12-17
-- **Status:** ready
+- **Status:** done
+- **Selesai:** 2026-12-17 · ss-agents@uncommitted
+- **Catatan status:** review HAS SUGGESTIONS (2). (1) [clean:tests] test/install.test.mjs:24 satu test menegaskan banyak konsep (agent, skill, config, baris AGENTS.md, idempotensi); pecah per konsep. (2) [clean:function-size] skills/add-be-dev-agent/install.mjs: skrip top-level mencampur penyalinan template dan penyuntikan baris Peta Folder; ekstrak fungsi per tugas.
+- unverified: manual check sync-task (AC5) adalah prompt skill, belum dijalankan oleh agent mana pun.
 - **Blocked by:** None — can start immediately
 - **Source:** docs/spec/dev-agents.md, docs/prd.md
 
