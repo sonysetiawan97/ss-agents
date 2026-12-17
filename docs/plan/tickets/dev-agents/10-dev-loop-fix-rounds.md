@@ -1,7 +1,9 @@
 # 10 — dev-loop: Fix Rounds, halt, max=N and branch offer
 
 - **Date:** 2026-12-17
-- **Status:** ready
+- **Status:** done · unverified: 4 manual checks (need real Agents)
+- **Selesai:** 2026-12-17 · ss-agents@uncommitted
+- **Suggestion:** SKILL.md step 8 hardcodes "(2)" next to `fix_rounds`; the number lives in Agent Config only.
 - **Blocked by:** 09 — dev-loop: one Ticket end to end
 - **Source:** docs/spec/dev-agents.md, docs/prd.md
 
