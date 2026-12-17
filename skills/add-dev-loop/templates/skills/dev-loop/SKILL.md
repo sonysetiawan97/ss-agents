@@ -30,7 +30,7 @@ With `max=N`, run steps 1–9 per Ticket, one Ticket per iteration, at most N. C
 5. Dispatch `be-dev-agent` with the Ticket file. In a Fix Round also pass the joined findings verbatim. Report `DONE` → continue (it sets `review`). `HALT: <reason>` → halt (below).
 6. Dispatch `test-gate-agent` with the Ticket file and the changed-file list. Its Verdict is `FAIL` → skip step 7 and go to step 8.
 7. Only when tests are green: dispatch `code-review-agent` with the Ticket file and the dev report (changed-file list and the `Kriteria Penerimaan` → test map).
-8. Join the findings of both Agents. The overall Verdict is the worst: `FAIL` over `WARN` over `PASS`. `FAIL` → set `Status` to `in-progress` in the Ticket file and its `docs/tasks.md` row. Fix Rounds used < `fix_rounds` (2) → count one Fix Round and go back to step 5 with the joined findings. Else (the third FAIL) → halt, quoting the findings.
+8. Join the findings of both Agents. The overall Verdict is the worst: `FAIL` over `WARN` over `PASS`. `FAIL` → set `Status` to `in-progress` in the Ticket file and its `docs/tasks.md` row. Fix Rounds used < `fix_rounds` → count one Fix Round and go back to step 5 with the joined findings. Else (the third FAIL) → halt, quoting the findings.
 9. `PASS` or `WARN`: dispatch `commit-agent` with the Ticket file, the changed-file list, each Verdict, the coverage percentage, the Fix Round count and the WARN list. `COMMITTED <app-sha>` → done; the Ticket's `Komentar` carries the Fix Round count. `HALT <reason>` → halt.
 
 ## Halt
