@@ -1,9 +1,11 @@
 # 06 — coverage-gate
 
 - **Date:** 2026-12-17
-- **Status:** ready
+- **Status:** done
 - **Blocked by:** 05 — add-code-review-agent, test-gate-agent and unit-test-gate
 - **Source:** docs/spec/dev-agents.md, docs/prd.md
+- **Selesai:** 2026-12-17 · ss-agents@uncommitted
+- **Catatan review:** Suggestion (clean:arguments) gate.mjs `coverage` menerima `--pass`/`--warn` tanpa validasi angka; NaN lolos jadi verdict FAIL. Suggestion (clean:tests) test coverage menegaskan percentage dan verdict dalam satu test; pecah per konsep.
 
 ## What to build
 

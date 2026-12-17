@@ -1,6 +1,6 @@
 ---
 name: add-code-review-agent
-description: Install test-gate-agent and its unit-test-gate skill into a project-workflow Project. Use when the developer wants a Gate that runs an App's tests on a Ticket's changes.
+description: Install test-gate-agent and its unit-test-gate and coverage-gate skills into a project-workflow Project. Use when the developer wants a Gate that runs an App's tests on a Ticket's changes.
 disable-model-invocation: true
 ---
 

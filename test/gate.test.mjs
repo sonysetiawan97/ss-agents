@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const gate = join(import.meta.dirname, '..', 'shared', 'templates', 'scripts', 'gate.mjs');
@@ -34,4 +36,38 @@ test('--layers replaces the default layout', () => {
     spawnSync('node', [gate, 'changes', '--layers', '{"domain":["lib/core/"]}', 'lib/core/order.js'], { encoding: 'utf8' }).stdout,
   );
   assert.equal(r.verdict, 'FAIL');
+});
+
+// Build a report with `covered` of 100 lines covered for src/domain/a.ts-like file `name`.
+const reports = {
+  lcov: (name, c, extra = '') =>
+    `SF:/abs/${name}\n${Array.from({ length: 100 }, (_, i) => `DA:${i + 1},${i < c ? 1 : 0}`).join('\n')}\nend_of_record\n${extra}`,
+  clover: (name, c, extra = '') =>
+    `<coverage><project><file name="/abs/${name}">${Array.from({ length: 100 }, (_, i) => `<line num="${i + 1}" type="stmt" count="${i < c ? 1 : 0}"/>`).join('')}</file>${extra}</project></coverage>`,
+  go: (name, c, extra = '') =>
+    `mode: set\nmod/${name}:1.1,2.2 ${c} 1\nmod/${name}:3.1,4.2 ${100 - c} 0\n${extra}`,
+};
+const files = { lcov: 'src/domain/a.ts', clover: 'app/Domain/A.php', go: 'internal/domain/a.go' };
+const cov = (fmt, covered, extra, changed = [files[fmt]]) => {
+  const f = join(mkdtempSync(join(tmpdir(), 'cov-')), 'report');
+  writeFileSync(f, reports[fmt](files[fmt], covered, extra));
+  return JSON.parse(spawnSync('node', [gate, 'coverage', f, ...changed], { encoding: 'utf8' }).stdout);
+};
+
+test('coverage boundaries per format: 70 PASS, 69 WARN, 50 WARN, 49 FAIL', () => {
+  for (const fmt of Object.keys(reports))
+    for (const [c, v] of [[70, 'PASS'], [69, 'WARN'], [50, 'WARN'], [49, 'FAIL']]) {
+      const r = cov(fmt, c);
+      assert.equal(r.verdict, v, `${fmt} ${c}`);
+      assert.equal(r.percentage, c, `${fmt} ${c}`);
+    }
+});
+
+test('files outside domain and application do not change the percentage', () => {
+  const other = { lcov: 'SF:/abs/src/presentation/r.ts\nDA:1,0\nDA:2,0\nend_of_record\n', clover: '<file name="/abs/routes/r.php"><line num="1" type="stmt" count="0"/></file>', go: 'mod/internal/presentation/r.go:1.1,2.2 50 0\n' };
+  for (const fmt of Object.keys(reports)) {
+    const r = cov(fmt, 70, other[fmt], [files[fmt], { lcov: 'src/presentation/r.ts', clover: 'routes/r.php', go: 'internal/presentation/r.go' }[fmt]]);
+    assert.equal(r.percentage, 70, fmt);
+    assert.equal(r.verdict, 'PASS', fmt);
+  }
 });
