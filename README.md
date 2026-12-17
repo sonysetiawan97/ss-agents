@@ -36,6 +36,49 @@ dev-loop max=3
 
 `dev-loop` picks the lowest-ID `todo` Ticket whose blockers are `done`, then implements, gates, reviews (up to two Fix Rounds) and commits it: one commit in the App repo, one in the Project repo. Nothing is pushed. Without `max`, it works one Ticket. It runs in the main session.
 
+## How it works
+
+`dev-loop` runs in the main session and dispatches each Agent in a fresh context, one after another:
+
+```
+sync-task            claim the Ticket (todo -> in-progress)
+be-dev-agent         implement test-first, set review      (sonnet)
+test-gate-agent      run tests, check changes, coverage    (haiku)
+code-review-agent    review the diff against Code Rules    (opus)
+commit-agent         two commits, Ticket -> done           (haiku)
+```
+
+- The reviewer is dispatched only when the tests are green.
+- The Verdict is the worst of the gates: `FAIL` over `WARN` over `PASS`. `WARN` still commits.
+- A `FAIL` sends the findings back to `be-dev-agent` as a Fix Round. The Ticket goes back to `in-progress`.
+- A halt (a third `FAIL`, or an Agent reporting `HALT`) sets the Ticket `blocked` with a dated `Komentar` and stops the whole run.
+
+## Configuration
+
+`agent-config.yml` in the Project root holds one section per App. `dev-loop` proposes it on first contact with an App and writes it only after you confirm.
+
+```yaml
+my-app:
+  skeleton: node-bono
+  test: pnpm test
+  coverage: pnpm exec c8 --reporter=lcov mocha --recursive test/
+  coverage_report: coverage/lcov.info
+  pass: 70
+  warn: 50
+  fix_rounds: 2
+  protected_branches: [main, master, dev, staging, live]
+```
+
+| Key | Meaning |
+|-----|---------|
+| `skeleton` | Skeleton the App is built on: `node-bono`, `go-bono`, `laravel`, or the plain framework |
+| `test` | Command that runs the test suite |
+| `coverage` | Command that writes the coverage report |
+| `coverage_report` | Path of the report (lcov, clover or Go coverprofile) |
+| `pass`, `warn` | Line coverage of changed domain and application files: at or above `pass` is PASS, at or above `warn` is WARN, below is FAIL |
+| `fix_rounds` | Fix Rounds allowed per Ticket before a halt |
+| `protected_branches` | Branches `dev-loop` refuses to work on |
+
 ## Code Rules
 
 `docs/code-rules/` holds one file per rule. Dev and review both read every `cr-*.md` present: delete a file to drop a rule, add one to add a rule.
