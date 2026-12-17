@@ -26,9 +26,6 @@ if (existsSync(requiresFile)) {
   if (missing.length) fail(`Jalankan dulu: ${missing.map(([n]) => n).join(', ')}.`);
 }
 
-const wrote = [];
-const skipped = [];
-
 function walk(dir) {
   return readdirSync(dir).flatMap((n) => {
     const p = join(dir, n);
@@ -36,33 +33,44 @@ function walk(dir) {
   });
 }
 
-for (const file of walk(templates)) {
-  const rel = relative(templates, file);
-  const [top, ...rest] = rel.split('/');
-  const target = join(destination[top] ?? top, ...rest);
-  if (existsSync(join(root, target))) {
-    skipped.push(target);
-    continue;
+function copyTemplates(wrote, skipped) {
+  for (const file of walk(templates)) {
+    const rel = relative(templates, file);
+    const [top, ...rest] = rel.split('/');
+    const target = join(destination[top] ?? top, ...rest);
+    if (existsSync(join(root, target))) {
+      skipped.push(target);
+      continue;
+    }
+    mkdirSync(dirname(join(root, target)), { recursive: true });
+    copyFileSync(file, join(root, target));
+    wrote.push(target);
   }
-  mkdirSync(dirname(join(root, target)), { recursive: true });
-  copyFileSync(file, join(root, target));
-  wrote.push(target);
 }
 
-const agentsMd = join(root, 'AGENTS.md');
-if (existsSync(agentsMd)) {
+function addPetaFolderRows(wrote) {
+  const agentsMd = join(root, 'AGENTS.md');
+  if (!existsSync(agentsMd)) return;
   const lines = readFileSync(agentsMd, 'utf8').split('\n');
   const head = lines.findIndex((l) => l.trim() === '## Peta Folder');
+  if (head < 0) {
+    console.log('AGENTS.md tanpa tabel Peta Folder: baris tidak ditambahkan.');
+    return;
+  }
   let end = head + 1;
   while (end < lines.length && !lines[end].startsWith('|')) end++;
   while (end < lines.length && lines[end].startsWith('|')) end++;
   const missing = rows.filter(([p]) => !lines.some((l) => l.startsWith(`| \`${p}\` |`)));
-  if (head >= 0 && missing.length) {
-    lines.splice(end, 0, ...missing.map(([p, isi, by]) => `| \`${p}\` | ${isi} | ${by} |`));
-    writeFileSync(agentsMd, lines.join('\n'));
-    wrote.push('AGENTS.md');
-  } else if (head < 0) console.log('AGENTS.md tanpa tabel Peta Folder: baris tidak ditambahkan.');
+  if (!missing.length) return;
+  lines.splice(end, 0, ...missing.map(([p, isi, by]) => `| \`${p}\` | ${isi} | ${by} |`));
+  writeFileSync(agentsMd, lines.join('\n'));
+  wrote.push('AGENTS.md');
 }
+
+const wrote = [];
+const skipped = [];
+copyTemplates(wrote, skipped);
+addPetaFolderRows(wrote);
 
 console.log(`Ditulis: ${wrote.join(', ') || '-'}\nDilewati (sudah ada): ${skipped.join(', ') || '-'}`);
 

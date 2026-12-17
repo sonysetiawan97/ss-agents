@@ -22,16 +22,35 @@ const snapshot = (dir, rel = '') =>
     }),
   );
 
-test('writes agent, skill, agent-config and AGENTS.md rows; second run changes nothing', () => {
+const installed = () => {
   const dir = project();
   assert.equal(run(dir).status, 0);
-  const agent = readFileSync(join(dir, '.claude/agents/be-dev-agent.md'), 'utf8');
+  return dir;
+};
+
+test('writes the be-dev-agent definition with model sonnet', () => {
+  const agent = readFileSync(join(installed(), '.claude/agents/be-dev-agent.md'), 'utf8');
   assert.match(agent, /^model: sonnet$/m);
+});
+
+test('writes the sync-task and implement-task skills', () => {
+  const dir = installed();
   for (const s of ['sync-task', 'implement-task']) assert.ok(existsSync(join(dir, `skills/${s}/SKILL.md`)));
-  assert.equal(readFileSync(join(dir, 'agent-config.yml'), 'utf8').trim().split('\n').every((l) => l.startsWith('#')), true);
-  const agents = readFileSync(join(dir, 'AGENTS.md'), 'utf8');
+});
+
+test('writes an agent-config.yml with comments only', () => {
+  const lines = readFileSync(join(installed(), 'agent-config.yml'), 'utf8').trim().split('\n');
+  assert.equal(lines.every((l) => l.startsWith('#')), true);
+});
+
+test('adds each missing Peta Folder row once', () => {
+  const agents = readFileSync(join(installed(), 'AGENTS.md'), 'utf8');
   for (const p of ['docs/code-rules/', 'agent-config.yml', '.claude/agents/'])
     assert.equal(agents.split(`| \`${p}\` |`).length, 2, p);
+});
+
+test('a second run changes nothing', () => {
+  const dir = installed();
   const before = snapshot(dir);
   assert.equal(run(dir).status, 0);
   assert.deepEqual(snapshot(dir), before);
