@@ -27,7 +27,7 @@ test('writes agent, skill, agent-config and AGENTS.md rows; second run changes n
   assert.equal(run(dir).status, 0);
   const agent = readFileSync(join(dir, '.claude/agents/be-dev-agent.md'), 'utf8');
   assert.match(agent, /^model: sonnet$/m);
-  assert.ok(existsSync(join(dir, 'skills/sync-task/SKILL.md')));
+  for (const s of ['sync-task', 'implement-task']) assert.ok(existsSync(join(dir, `skills/${s}/SKILL.md`)));
   assert.equal(readFileSync(join(dir, 'agent-config.yml'), 'utf8').trim().split('\n').every((l) => l.startsWith('#')), true);
   const agents = readFileSync(join(dir, 'AGENTS.md'), 'utf8');
   for (const p of ['docs/code-rules/', 'agent-config.yml', '.claude/agents/'])

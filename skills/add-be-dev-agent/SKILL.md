@@ -1,6 +1,6 @@
 ---
 name: add-be-dev-agent
-description: Install be-dev-agent and its sync-task skill into a project-workflow Project. Use when the developer wants a dev agent that claims Tickets.
+description: Install be-dev-agent and its sync-task and implement-task skills into a project-workflow Project. Use when the developer wants a dev agent that claims Tickets.
 disable-model-invocation: true
 ---
 
