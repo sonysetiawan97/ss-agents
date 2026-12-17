@@ -9,16 +9,30 @@
 | 1 | passed | Ran the three Installers in order. Wrote 4 Agents under `.claude/agents/`, 7 skills under `skills/`, `docs/code-rules/` with `cr-001`..`cr-012` (plus `cr-013`, `precedence.md`, `framework/`, `skeleton/`), `agent-config.yml`, `scripts/gate.mjs` and the `AGENTS.md` rows. Second run: `Ditulis: -`. Also `test/install.test.mjs`. |
 | 2 | passed | Installer on an empty dir: `docs/project.md tidak ada: jalankan project-setup dulu.`, exit 1. |
 | 3 | passed | `add-dev-loop` first: `Jalankan dulu: add-be-dev-agent, add-code-review-agent.` After only `add-be-dev-agent`: `Jalankan dulu: add-code-review-agent.` Exit 1 both. |
-| 4 | unverified | Needs real Agents. `dev-loop` steps 1 and 9 re-list eligible Tickets after each commit; `dev-commit` makes the two commits. |
-| 5 | unverified | Needs real Agents. `sync-task` and `dev-loop` step 1 pick only `todo` Tickets whose blockers are `done` (read, not run). |
-| 6 | unverified | Needs real Agents. `dev-loop` step 6 skips step 7 on a test-gate FAIL (read, not run). |
+| 4 | passed | Real run (see below): `dev-loop max=2` on a `node-bono`-style App, two Tickets, the second blocked by the first. Both ended `done`, two commits each (App + Project), in order. |
+| 5 | passed | Real run: T1 claimed; T2 (blocker `todo`) and T3 (blocker `in-progress`) were not claimed. After T1 committed, only T2 was eligible. |
+| 6 | passed | Real run: T1's first test-gate was `FAIL`, so `code-review-agent` was not dispatched; it ran only after the gates passed. |
 | 7 | passed | `test/gate.test.mjs`: domain or application change without a test is FAIL; presentation or config only is WARN. WARN still commits per `dev-loop` step 9 (read). |
 | 8 | passed | `test/gate.test.mjs`: 70 PASS, 69 WARN, 50 WARN, 49 FAIL for lcov, clover and coverprofile. |
-| 9 | unverified | Needs a reviewing Agent. `cr-002-domain-pure.md` makes a framework, ORM or HTTP import in domain a FAIL, and `code-review-task` cites rule IDs. |
-| 10 | unverified | Needs real Agents. `dev-loop` step 8 and Halt section set `blocked`, add `Komentar`, stop the run (read, not run). |
-| 11 | unverified | Needs real Agents. `dev-loop` step 3 suggests `feat/<ticket-id>-<slug>` and creates it only after the user agrees (read, not run). |
-| 12 | unverified | Needs real Agents. `dev-loop` step 3 checks a clean App and Project tree and a green suite before step 4 claims (read, not run). |
-| 13 | unverified | Needs real Agents. `dev-commit` and its `commit-message.txt` template carry the trailers; nothing pushes (read, not run). |
+| 9 | passed | Real run: a domain file importing `node:http` got `FAIL` citing `CR-002` (with `CR-012`, `CR-007`, `CR-011`); an unmapped criterion got `FAIL` `KRITERIA`; untouched legacy `report.js` (also importing `node:http`) raised no finding. |
+| 10 | partial | Real run: an Agent `HALT` (`refundOrder` missing from `contracts/`) set the Ticket `blocked` with a dated `Komentar`, changed no code, committed nothing, and the next Ticket stayed `todo`. The third-`FAIL` counter was not reproduced: no Agent kept failing. One `FAIL` then `PASS` ran (Fix Round 1 in `Komentar`). |
+| 11 | walkthrough | Ran `dev-loop` step 3 by hand: on `main` the App branch is protected, the offer `feat/f-01-01-api-01-buat-pesanan` is shown, nothing is claimed without agreement. The user prompt was played by the orchestrator, not a person. |
+| 12 | passed | Ran `dev-loop` step 3 by hand: a stray file in the App repo is caught; a red suite (`2 !== 3`) is caught before any claim, the Ticket stays `todo`. |
+| 13 | passed | Real run: App and Project commits carry `Tiket:`, `ID-Project:` and `Co-Authored-By:`; the sandbox repos have no remote and nothing was pushed. |
 | 14 | passed | `implement-task` step 3 and `code-review-task` step 3 both list `docs/code-rules/` and read every `cr-*.md` present, with "never rely on rule names from memory". No skill hardcodes a rule file list, so deleting or adding a file changes both with no skill edited. One mention of `CR-010` in `implement-task` step 8 is a pointer, not a list. |
 
 `node --test`: 33 pass, 0 fail, including the drift test.
+
+
+## Real run (e2e)
+
+Sandbox in a scratch folder: a Project from `test/fixture-project`, the three Installers run, one App `api` (git repo, `node:test`, lcov coverage). The App is a stand-in for `node-bono`: same layout, no real Skeleton generator, no `docs/governance/`. The Agents were general-purpose subagents told to act as the installed Agent files (`be-dev-agent` sonnet, `test-gate-agent` haiku, `code-review-agent` opus, `commit-agent` haiku). The orchestrator ran `dev-loop` steps 1-4, 8 and the preflight by hand, and wrote the `agent-config.yml` section itself (the first-contact confirmation was not asked of a person).
+
+Findings from the run:
+
+- Fixed: `unit-test-gate` and `coverage-gate` said `node scripts/gate.mjs` from the App folder, but `scripts/` is at the Project root. The Agents corrected it to `../../scripts/gate.mjs`; the skills now say so.
+- `gate.mjs changes` matches tests by file name, so a supporting file (`errors.js`) tested only through another file's tests got a real `FAIL`. The dev added `errors.test.js` in Fix Round 1. This is the documented stem shortcut at work.
+- The dev wrote one source change before seeing its new test fail (self-reported on T2).
+- `precedence.md` puts node-bono layers at the App root, an App using `src/` contradicts it. Two Agents flagged it. A real `node-bono` App was not available to settle it.
+- The coverage command needs the `coverage/` folder to exist. `dev-loop`'s proposed commands for `node-bono` (`c8`), `go-bono` and `laravel` were not run here.
+- Not reproduced: three `FAIL`s in a row ending `blocked` (AC10, counter only).
