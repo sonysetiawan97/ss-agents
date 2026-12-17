@@ -12,7 +12,7 @@ Argument: the Ticket file and the changed-file list (App paths) from the dev rep
 1. Read the Ticket. Its `Aplikasi` names the App at `apps/<app>/`.
 2. Read the App's test command in `agent-config.yml`. No command → end `FAIL` with the finding "perintah test belum ada di agent-config.yml".
 3. Run it in the App folder. Any red test → end `FAIL`; quote the runner's failure output verbatim, unchanged and unsummarised. Skip step 4.
-4. Run `node scripts/gate.mjs changes <changed files>`. The files are relative to the App root. Pass `--layers '<json>'` when the App's Skeleton layout replaces the default layout in `docs/code-rules/cr-013-default-layout.md`; the map is `{"<layer>": ["<path prefix>"]}` for `domain`, `application`, `infrastructure`, `presentation`. Pass its JSON on unchanged; its `verdict` is the result.
+4. From the App folder, run `node ../../scripts/gate.mjs changes <changed files>` (`scripts/` is at the Project root). The files are relative to the App root. Pass `--layers '<json>'` when the App's Skeleton layout replaces the default layout in `docs/code-rules/cr-013-default-layout.md`; the map is `{"<layer>": ["<path prefix>"]}` for `domain`, `application`, `infrastructure`, `presentation`. Pass its JSON on unchanged; its `verdict` is the result.
 
 ## Report
 
