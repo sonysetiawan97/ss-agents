@@ -63,11 +63,17 @@ test('add-be-dev-agent SKILL.md disables model invocation', () => {
   assert.match(skill, /^disable-model-invocation: true$/m);
 });
 
-test('installs the 13 Code Rules; an edited rule survives a re-run', () => {
+test('installs the 13 Code Rules, precedence, 3 Skeleton and 3 framework files; an edited rule survives a re-run', () => {
   const dir = project();
   run(dir);
   const rules = join(dir, 'docs/code-rules');
-  assert.equal(readdirSync(rules).length, 13);
+  assert.equal(readdirSync(rules).filter((f) => f.startsWith('cr-')).length, 13);
+  assert.equal(readdirSync(join(rules, 'skeleton')).length, 3);
+  assert.equal(readdirSync(join(rules, 'framework')).length, 3);
+  assert.ok(existsSync(join(rules, 'precedence.md')));
+  const before = snapshot(dir);
+  run(dir);
+  assert.deepEqual(snapshot(dir), before);
   const f = join(rules, 'cr-001-dependency-direction.md');
   writeFileSync(f, 'edited by team\n');
   run(dir);

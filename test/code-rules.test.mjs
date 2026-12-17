@@ -4,7 +4,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const dir = join(import.meta.dirname, '..', 'shared', 'templates', 'docs', 'code-rules');
-const files = readdirSync(dir).sort();
+const files = readdirSync(dir).filter((f) => /^cr-/.test(f)).sort();
+const tree = (d) => readdirSync(join(dir, d)).sort();
 const read = (f) => readFileSync(join(dir, f), 'utf8');
 
 test('holds CR-001 to CR-013, ids unique and equal to the file names', () => {
@@ -28,3 +29,27 @@ for (const f of files)
       assert.ok(part && part.includes('❌') && part.includes('✅'), l);
     }
   });
+
+test('framework rules use the Code Rule format with the next IDs', () => {
+  assert.deepEqual(tree('framework'), ['express.md', 'gin.md', 'laravel.md']);
+  tree('framework').forEach((f, i) => {
+    const text = readFileSync(join(dir, 'framework', f), 'utf8');
+    assert.match(text, new RegExp(`^# CR-0${14 + i} `));
+    for (const s of ['Aturan', 'Alasan', 'Severity', 'Cara Cek', 'Contoh']) assert.match(text, new RegExp(`^## ${s}$`, 'm'));
+    assert.ok(text.includes('❌') && text.includes('✅'));
+  });
+});
+
+test('skeleton files only point, and precedence and ADR-0002 live in precedence.md alone', () => {
+  assert.deepEqual(tree('skeleton'), ['go-bono.md', 'laravel.md', 'node-bono.md']);
+  const others = [...tree('skeleton').map((f) => join('skeleton', f)), ...tree('framework').map((f) => join('framework', f))];
+  for (const f of others) {
+    const text = readFileSync(join(dir, f), 'utf8');
+    assert.doesNotMatch(text, /ADR-0002|dependensi CA inti/, f);
+    if (f.startsWith('skeleton'))
+      for (const p of ['CLAUDE.md', 'docs/governance/', '.claude/agents/sagara-code-reviewer.md', '../precedence.md']) assert.ok(text.includes(p), `${f} ${p}`);
+  }
+  const prec = readFileSync(join(dir, 'precedence.md'), 'utf8');
+  assert.match(prec, /CR-001\) > aturan Skeleton .* > aturan framework/);
+  assert.match(prec, /ADR-0002/);
+});

@@ -1,9 +1,10 @@
 # 03 — Skeleton and framework Code Rules
 
 - **Date:** 2026-12-17
-- **Status:** ready
+- **Status:** done
 - **Blocked by:** 02 — Core Code Rules CR-001–CR-012 and default layout
 - **Source:** docs/spec/dev-agents.md, docs/prd.md
+- **Selesai:** 2026-12-17 · ss-agents@uncommitted
 
 ## What to build
 
