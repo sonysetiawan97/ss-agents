@@ -1,6 +1,6 @@
 ---
 name: add-dev-loop
-description: Install commit-agent and dev-commit into a project-workflow Project that already has be-dev-agent and the review agents. Use when the developer wants Tickets committed after they pass.
+description: Install dev-loop, commit-agent and dev-commit into a project-workflow Project that already has be-dev-agent and the review agents. Use when the developer wants Tickets committed after they pass.
 disable-model-invocation: true
 ---
 

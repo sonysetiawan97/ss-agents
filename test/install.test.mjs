@@ -110,7 +110,7 @@ test('add-dev-loop stops naming each missing Installer, then installs idempotent
   r('add-code-review-agent');
   assert.equal(r('add-dev-loop').status, 0);
   assert.match(readFileSync(join(dir, '.claude/agents/commit-agent.md'), 'utf8'), /^model: haiku$/m);
-  assert.match(readFileSync(join(dir, 'skills/dev-commit/SKILL.md'), 'utf8'), /^disable-model-invocation: true$/m);
+  for (const s of ['dev-commit', 'dev-loop']) assert.match(readFileSync(join(dir, `skills/${s}/SKILL.md`), 'utf8'), /^disable-model-invocation: true$/m);
   const after = snapshot(dir);
   assert.equal(r('add-dev-loop').status, 0);
   assert.deepEqual(snapshot(dir), after);

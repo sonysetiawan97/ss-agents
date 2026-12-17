@@ -1,7 +1,9 @@
 # 09 — dev-loop: one Ticket end to end
 
 - **Date:** 2026-12-17
-- **Status:** ready
+- **Status:** done · unverified: 5 manual checks (need real Agents)
+- **Selesai:** 2026-12-17 · ss-agents@uncommitted
+- **Catatan review:** Suggestion [clean:error-handling] dev-loop SKILL.md steps 5 and 9: a HALT from an Agent only says stop and report; PRD R13 sets `blocked` with a dated `Komentar`, left to the Agent, not stated here.
 - **Blocked by:** 04 — implement-task: complete be-dev-agent, 06 — coverage-gate, 07 — code-review-task and code-review-agent, 08 — add-dev-loop, dev-commit and commit-agent
 - **Source:** docs/spec/dev-agents.md, docs/prd.md
 
