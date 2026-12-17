@@ -19,6 +19,13 @@ if (!root) fail('Usage: node install.mjs <project-root>');
 if (!existsSync(join(root, 'docs/project.md'))) fail('docs/project.md tidak ada: jalankan project-setup dulu.');
 if (!existsSync(join(root, 'docs/tasks'))) fail('docs/tasks/ tidak ada: jalankan project-task dulu.');
 
+// Optional requires.json maps an Installer name to a path it must have installed; stops before any write.
+const requiresFile = join(import.meta.dirname, 'requires.json');
+if (existsSync(requiresFile)) {
+  const missing = Object.entries(JSON.parse(readFileSync(requiresFile, 'utf8'))).filter(([, p]) => !existsSync(join(root, p)));
+  if (missing.length) fail(`Jalankan dulu: ${missing.map(([n]) => n).join(', ')}.`);
+}
+
 const wrote = [];
 const skipped = [];
 

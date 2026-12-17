@@ -1,0 +1,7 @@
+{{tipe}}({{scope}}): {{ringkasan}}
+
+{{isi}}
+
+Tiket: {{dev/f-01-02-api-01}}
+ID-Project: {{ID Project dari `docs/project.md`}}
+Co-Authored-By: {{nama model AI}} <{{email noreply penyedia model}}>

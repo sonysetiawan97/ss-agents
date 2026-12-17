@@ -1,7 +1,8 @@
 # 08 — add-dev-loop, dev-commit and commit-agent
 
 - **Date:** 2026-12-17
-- **Status:** ready
+- **Status:** done
+- **Selesai:** 2026-12-17 · ss-agents@uncommitted
 - **Blocked by:** 01 — Installer tracer: add-be-dev-agent, install.mjs and sync-task
 - **Source:** docs/spec/dev-agents.md, docs/prd.md
 

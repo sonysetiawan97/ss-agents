@@ -91,3 +91,27 @@ test('add-code-review-agent installs test-gate-agent, code-review-agent, unit-te
   assert.equal(r(dir).status, 0);
   assert.deepEqual(snapshot(dir), before);
 });
+
+test('add-dev-loop stops naming each missing Installer, then installs idempotently', () => {
+  const dir = project();
+  const skills = join(import.meta.dirname, '..', 'skills');
+  const r = (name) => spawnSync('node', [join(skills, name, 'install.mjs'), dir], { encoding: 'utf8' });
+  const before = snapshot(dir);
+  let res = r('add-dev-loop');
+  assert.notEqual(res.status, 0);
+  assert.match(res.stderr, /add-be-dev-agent/);
+  assert.match(res.stderr, /add-code-review-agent/);
+  assert.deepEqual(snapshot(dir), before);
+  r('add-be-dev-agent');
+  res = r('add-dev-loop');
+  assert.notEqual(res.status, 0);
+  assert.match(res.stderr, /add-code-review-agent/);
+  assert.doesNotMatch(res.stderr, /add-be-dev-agent/);
+  r('add-code-review-agent');
+  assert.equal(r('add-dev-loop').status, 0);
+  assert.match(readFileSync(join(dir, '.claude/agents/commit-agent.md'), 'utf8'), /^model: haiku$/m);
+  assert.match(readFileSync(join(dir, 'skills/dev-commit/SKILL.md'), 'utf8'), /^disable-model-invocation: true$/m);
+  const after = snapshot(dir);
+  assert.equal(r('add-dev-loop').status, 0);
+  assert.deepEqual(snapshot(dir), after);
+});

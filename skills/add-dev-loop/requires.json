@@ -1,0 +1,4 @@
+{
+  "add-be-dev-agent": ".claude/agents/be-dev-agent.md",
+  "add-code-review-agent": ".claude/agents/code-review-agent.md"
+}
