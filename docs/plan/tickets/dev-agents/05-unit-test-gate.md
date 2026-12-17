@@ -1,9 +1,11 @@
 # 05 — add-code-review-agent, test-gate-agent and unit-test-gate
 
 - **Date:** 2026-12-17
-- **Status:** ready
+- **Status:** done
 - **Blocked by:** 01 — Installer tracer: add-be-dev-agent, install.mjs and sync-task
 - **Source:** docs/spec/dev-agents.md, docs/prd.md
+- **Selesai:** 2026-12-17 · ss-agents@uncommitted
+- **Catatan review:** Suggestion (clean:speculative-generality) gate.mjs `stem` mencocokkan test dari nama file saja, sudah ditandai `shortcut:`; naikkan ke import tracing bila ada false pass.
 
 ## What to build
 
@@ -13,7 +15,7 @@ Add the `add-code-review-agent` Installer, installing `test-gate-agent` (default
 
 ## Acceptance criteria
 
-- [ ] Seam A test: a domain or application change with no test → FAIL; a presentation- or config-only change with no test → WARN (AC7).
-- [ ] Seam A test: a change with tests for its domain files → PASS.
-- [ ] Seam B test: `add-code-review-agent` installs `test-gate-agent` and `unit-test-gate`, idempotently.
-- [ ] Manual check: a red test yields FAIL with the runner's output unchanged (AC6, gate part).
+- [x] Seam A test: a domain or application change with no test → FAIL; a presentation- or config-only change with no test → WARN (AC7).
+- [x] Seam A test: a change with tests for its domain files → PASS.
+- [x] Seam B test: `add-code-review-agent` installs `test-gate-agent` and `unit-test-gate`, idempotently.
+- [ ] unverified: Manual check: a red test yields FAIL with the runner's output unchanged (AC6, gate part).

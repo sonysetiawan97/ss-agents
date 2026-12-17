@@ -79,3 +79,14 @@ test('installs the 13 Code Rules, precedence, 3 Skeleton and 3 framework files; 
   run(dir);
   assert.equal(readFileSync(f, 'utf8'), 'edited by team\n');
 });
+
+test('add-code-review-agent installs test-gate-agent, unit-test-gate and gate.mjs; second run changes nothing', () => {
+  const dir = project();
+  const r = (d) => spawnSync('node', [join(import.meta.dirname, '..', 'skills', 'add-code-review-agent', 'install.mjs'), d], { encoding: 'utf8' });
+  assert.equal(r(dir).status, 0);
+  assert.match(readFileSync(join(dir, '.claude/agents/test-gate-agent.md'), 'utf8'), /^model: haiku$/m);
+  for (const f of ['skills/unit-test-gate/SKILL.md', 'scripts/gate.mjs']) assert.ok(existsSync(join(dir, f)), f);
+  const before = snapshot(dir);
+  assert.equal(r(dir).status, 0);
+  assert.deepEqual(snapshot(dir), before);
+});
