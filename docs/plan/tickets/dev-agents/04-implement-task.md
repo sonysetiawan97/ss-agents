@@ -1,7 +1,8 @@
 # 04 — implement-task: complete be-dev-agent
 
 - **Date:** 2026-12-17
-- **Selesai:** 2026-12-17 · /Volumes/workspace/ss/skills/ss-agents@uncommitted- **Status:** done
+- **Selesai:** 2026-12-17 · /Volumes/workspace/ss/skills/ss-agents@uncommitted
+- **Status:** done
 - unverified: manual check fixture node-bono Ticket ends DONE (AC1); manual check contracts/ Ticket ends HALT (AC2); both need a real agent run. AC3 (no comments) is by CR-010 reference in the skill only.
 - **Blocked by:** 02 — Core Code Rules CR-001–CR-012 and default layout, 03 — Skeleton and framework Code Rules
 - **Source:** docs/spec/dev-agents.md, docs/prd.md
