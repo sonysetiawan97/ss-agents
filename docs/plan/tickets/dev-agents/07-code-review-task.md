@@ -1,7 +1,9 @@
 # 07 — code-review-task and code-review-agent
 
 - **Date:** 2026-12-17
-- **Status:** ready
+- **Status:** done
+- **Selesai:** 2026-12-17 · ss-agents@uncommitted
+- **Catatan review:** Suggestion [clean:names] skills/add-code-review-agent/templates/skills/code-review-task/SKILL.md step 3 — `skeleton/` and `framework/` are relative to `docs/code-rules/`; write the full path.
 - **Blocked by:** 03 — Skeleton and framework Code Rules, 05 — add-code-review-agent, test-gate-agent and unit-test-gate
 - **Source:** docs/spec/dev-agents.md, docs/prd.md
 
@@ -11,7 +13,7 @@ Add `code-review-task` and `code-review-agent` (default model `opus`, read-only)
 
 ## Acceptance criteria
 
-- [ ] Manual check: a domain file importing the framework, ORM or HTTP gets FAIL citing `CR-002` (AC9).
-- [ ] Manual check: a `Kriteria Penerimaan` line with no mapped test gets FAIL.
-- [ ] Manual check: untouched legacy code with rule breaks raises no finding.
-- [ ] Seam B test: the Installer installs the agent and skill, idempotently.
+- [ ] unverified: Manual check: a domain file importing the framework, ORM or HTTP gets FAIL citing `CR-002` (AC9).
+- [ ] unverified: Manual check: a `Kriteria Penerimaan` line with no mapped test gets FAIL.
+- [ ] unverified: Manual check: untouched legacy code with rule breaks raises no finding.
+- [x] Seam B test: the Installer installs the agent and skill, idempotently.
