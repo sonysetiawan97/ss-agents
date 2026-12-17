@@ -109,7 +109,7 @@ Non-goals:
 38. One `agent-config.yml` at the Project root, one section per App: Skeleton (or framework when none), test command, coverage command, thresholds, Fix Round limit, `protected_branches`.
 39. Filled the first time the Dev Loop touches an App: it guesses the Skeleton from the first heading of `apps/<app>/CLAUDE.md` and the manifest, proposes commands, and writes them after the user confirms. Default commands:
     - go-bono: `go test ./...`; coverage `go test -coverprofile=coverage.out ./internal/...`.
-    - node-bono: `pnpm test`; coverage `pnpm exec c8 --reporter=json-summary mocha --recursive test/`.
+    - node-bono: `pnpm test`; coverage `pnpm exec c8 --reporter=lcov mocha --recursive test/`.
     - laravel: `php vendor/bin/phpunit`; coverage `php vendor/bin/phpunit --coverage-clover` (needs `pcov`).
 
 ### Language
@@ -150,4 +150,5 @@ None. This repo holds skills (markdown and small scripts): no database tables, n
 
 <!-- newest first -->
 
+- **2026-12-17** — R39: node-bono coverage command uses `--reporter=lcov` instead of `json-summary`, so the three report formats `gate.mjs` reads stay lcov, clover and coverprofile as R27 states. Found while writing the spec.
 - **2026-12-17** — PRD created from the grilling session on dev agents for `project-workflow` Projects: three Installers, four Agents, Dev Loop with Fix Rounds and two-repo commits (ADR-0001), Code Rules `CR-001`–`CR-012` with Skeleton and framework rules, hybrid CA in node-bono and laravel (ADR-0002), Gates at 70/50 coverage. No companions: skills repo.
