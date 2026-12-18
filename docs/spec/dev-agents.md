@@ -75,9 +75,9 @@ The developer ends with local commits, `done` Tickets with a review `Komentar` e
 ### Installer (`install.mjs`)
 
 - New decision from the spec seams: the file copying is done by a Node script, `install.mjs <app-root>`, that each Installer's SKILL.md runs. The model does not copy files. This makes idempotency and "never overwrite" checkable.
-- The script checks that the Project exists (R3), that the Dev Loop's prerequisite Installers have run (R2), writes only missing paths (R6), and adds the missing `AGENTS.md` `Peta Folder` rows (R7). It reports which paths it wrote and which it skipped.
+- The script checks that the Project exists (R3) and that the Dev Loop's prerequisite Installers have run in the same App (R2), writes only missing paths (R6), and edits no `AGENTS.md` (R7). It reports which paths it wrote and which it skipped.
 - Where it writes in the Project is fixed by R4, R5, R21, R22 and R38. `agent-config.yml` starts with no App sections; the Dev Loop fills them (R39).
-- Split by scope (R4): Agent definitions, Code Rules, `agent-config.yml` and `scripts/gate.mjs` go to the Project root once. The skills go only into the App the Installer runs in: the script takes the App folder `apps/<app>/` (the coding agent is opened there) and finds the Project root two levels up. It refuses, writing nothing, when the folder is not `apps/<app>/`. Each App that needs the Dev Loop runs the Installers itself; `add-dev-loop` checks the other two Installers' skills in that App.
+- Everything goes into the App the Installer runs in (R4): Agent definitions, skills and their links, Code Rules, `agent-config.yml` and `scripts/gate.mjs`. The script takes the App folder `apps/<app>/` (the coding agent is opened there) and finds the Project root two levels up only to check it; it never writes there or in another App. It refuses, writing nothing, when the folder is not `apps/<app>/`. Each App that needs the Dev Loop runs the Installers itself; `add-dev-loop` checks the other two Installers' skills in that App.
 - Per App, each skill is linked as `.claude/skills/<name>` and `.agents/skills/<name>` (per-skill links, so an App's own `.claude/skills/` folder is kept) and listed in the App repo's `.git/info/exclude`. Not `.gitignore`: editing it would leave the App repo dirty and fail the Dev Loop preflight. An App that is not its own git repo is reported and left unexcluded.
 
 ### Agents and skills
@@ -102,7 +102,7 @@ The developer ends with local commits, `done` Tickets with a review `Komentar` e
 
 ### Dev Loop
 
-- Runs in the main session, opened in the App folder `apps/<app>/`, and works only that App's Tickets (`../../docs/tasks/dev/<app>/`). Tickets, `docs/tasks.md`, the Code Rules, `agent-config.yml` and `scripts/` are read and updated in the Project root through `../../`; the Project commit runs as `git -C ../..`.
+- Runs in the main session, opened in the App folder `apps/<app>/`, and works only that App's Tickets (`../../docs/tasks/dev/<app>/`). The Code Rules, `agent-config.yml` and `scripts/` are in the App folder. Tickets and `docs/tasks.md` are read and updated in the Project root through `../../`; the Project commit runs as `git -C ../..`.
 - Per-Ticket order, preflight, branch suggestion, Fix Round limit, halt behaviour and final report are fixed by R30–R35.
 - Status changes and `Komentar` follow R12–R14. Every Status change also updates the Ticket's row in `docs/tasks.md` in the same edit.
 - Agent Config detection on first contact with an App follows R38–R39. The user confirms in the main session before anything is dispatched for that App.
@@ -118,9 +118,9 @@ The developer ends with local commits, `done` Tickets with a review `Komentar` e
   - Covers AC7 and AC8: 70% PASS, 69% WARN, 50% WARN, 49% FAIL; domain change with no test FAIL; presentation-only change with no test WARN.
   - Covers files outside domain and application being ignored by coverage.
 - **Seam B, `install.mjs` CLI.** A fixture Project folder shaped like `project-setup` output, plus a non-Project folder.
-  - Covers AC1: files written, skills in each App and not the Project root, their links and `.git/info/exclude` lines with the App's `git status` left clean, second run changes nothing, an edited Code Rule survives a re-run.
+  - Covers AC1: files written into the App, nothing written outside it, skills linked, every installed path in `.git/info/exclude` with the App's `git status` left clean, second run changes nothing, an edited Code Rule survives a re-run.
   - Covers installing into the App it runs in only, another App untouched, and the refusal of a folder that is not `apps/<app>/`.
-  - Covers AC2 (refuses a non-Project), AC3 (`add-dev-loop` names the missing Installer), and the `AGENTS.md` rows added once.
+  - Covers AC2 (refuses a non-Project) and AC3 (`add-dev-loop` names the missing Installer).
   - Covers AC14 at the file level: Code Rules are plain files the skills list, not names baked into a skill.
 - **Seam C, drift test.** Fails when any Installer's copy of a `shared/` file differs.
 - **Manual acceptance, no automated seam.** AC4–AC6 and AC9–AC13 need real Agents. Check them by running the Installers and `dev-loop` in a fixture Project with one App scaffolded from `node-bono`, with Tickets written to trigger each case: blocked order, red test, domain import of the framework, three FAILs, protected branch, dirty tree.

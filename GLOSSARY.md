@@ -9,7 +9,7 @@ One small unit of dev work for one App, written by `project-task` under `docs/ta
 _Avoid_: issue, job, story
 
 **Installer**:
-A skill named `add-<agent>` that copies an Agent, its skills, and the shared Code Rules into a Project.
+A skill named `add-<agent>` that copies an Agent, its skills, and the shared Code Rules into one App of a Project.
 _Avoid_: setup, bootstrap, init
 
 **Agent**:
@@ -33,7 +33,7 @@ One return of a Ticket from `code-review-agent` to `be-dev-agent` with the FAIL 
 _Avoid_: retry, iteration, rework
 
 **Code Rule**:
-One file in the Project's shared rule folder that states a Clean Architecture, DDD, or framework rule, its reason, and examples; `implement-task` follows it and `code-review-task` enforces it.
+One file in the App's shared rule folder (`docs/code-rules/`) that states a Clean Architecture, DDD, or framework rule, its reason, and examples; `implement-task` follows it and `code-review-task` enforces it.
 _Avoid_: rule, guideline, convention, Aturan Bisnis
 
 **Skeleton**:

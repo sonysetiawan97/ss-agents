@@ -7,7 +7,7 @@ description: Claim the lowest-ID eligible todo Tickets from a folder and mark th
 
 Arguments: `folder` (default `../../docs/tasks/dev/<app>/`, where `<app>` is the current folder's name), `count` (default 1).
 
-The session runs in the App folder `apps/<app>/`; the Project root is `../../`. Tickets, `docs/tasks.md`, the Code Rules and `agent-config.yml` live there.
+The session runs in the App folder `apps/<app>/`; the Project root is `../../`. Tickets and `docs/tasks.md` live there and are read and updated there. The Code Rules (`docs/code-rules/`), `agent-config.yml` and `scripts/` are in the App folder.
 
 Everything you write into the Project is in Indonesian.
 

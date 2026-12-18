@@ -12,9 +12,9 @@ Node is required: `npx skills add`, `install.mjs` and `gate.mjs` all run on it.
 | `add-code-review-agent` | `test-gate-agent`, `code-review-agent`, skills `unit-test-gate`, `coverage-gate` and `code-review-task`, plus the shared Code Rules and `gate.mjs` when missing |
 | `add-dev-loop` | `commit-agent`, skills `dev-loop` and `dev-commit` |
 
-Agents, Code Rules, `agent-config.yml` and `scripts/gate.mjs` go to the Project root. Skills go only into the App the Installer runs in: `apps/<app>/skills/<name>/`, linked from `apps/<app>/.claude/skills/` and `.agents/skills/`, and listed in the App repo's `.git/info/exclude` so they stay out of its commits. Tickets stay in the Project root (`docs/tasks/`, `docs/tasks.md`); the skills read and update them there through `../../`. Other Apps are not touched: run the Installers in each App that needs them.
+Everything an Installer writes goes into the App it runs in, `apps/<app>/`: Agents in `.claude/agents/`, skills in `skills/<name>/` (linked from `.claude/skills/` and `.agents/skills/`), Code Rules in `docs/code-rules/`, `agent-config.yml` and `scripts/gate.mjs`. Each installed path is listed in the App repo's `.git/info/exclude` so it stays out of its commits. The Project root and other Apps are never written. Tickets stay in the Project root (`docs/tasks/`, `docs/tasks.md`); the skills read and update them there through `../../`. Run the Installers in each App that needs them.
 
-Each Installer writes only paths that do not exist, so an edited file survives a re-run. To take a newer version, delete the path and run the Installer again. Each one also adds its `Peta Folder` rows to `AGENTS.md`.
+Each Installer writes only paths that do not exist, so an edited file survives a re-run. To take a newer version, delete the path and run the Installer again.
 
 ## Install
 
@@ -38,7 +38,7 @@ run skill add-code-review-agent
 run skill add-dev-loop
 ```
 
-Each skill writes the skills into that App, and the Agents and shared files into the Project root once. An Installer refuses a folder that is not `apps/<app>/` of a Project, or a Project without `docs/project.md` (run `project-setup`) or `docs/tasks/` (run `project-task`).
+Each skill writes its files into that App only. An Installer refuses a folder that is not `apps/<app>/` of a Project, or a Project without `docs/project.md` (run `project-setup`) or `docs/tasks/` (run `project-task`).
 
 ## Run the Dev Loop
 
@@ -69,7 +69,7 @@ commit-agent         two commits, Ticket -> done           (haiku)
 
 ## Configuration
 
-`agent-config.yml` in the Project root holds one section per App. `dev-loop` proposes it on first contact with an App and writes it only after you confirm.
+`agent-config.yml` in the App folder holds the App's section. `dev-loop` proposes it on first contact with the App and writes it only after you confirm.
 
 ```yaml
 my-app:
@@ -95,7 +95,7 @@ my-app:
 
 ## Code Rules
 
-`docs/code-rules/` holds one file per rule. Dev and review both read every `cr-*.md` present: delete a file to drop a rule, add one to add a rule.
+`docs/code-rules/` in the App holds one file per rule. Dev and review both read every `cr-*.md` present: delete a file to drop a rule, add one to add a rule.
 
 ## Development
 

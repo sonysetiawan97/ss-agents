@@ -8,18 +8,18 @@ disable-model-invocation: true
 
 Arguments: optional Ticket ID, optional `max=N` (default 1). Without an ID, `sync-task` picks the lowest-ID eligible Ticket of `../../docs/tasks/dev/<app>/`.
 
-The session runs in the App folder `apps/<app>/`; the Project root is `../../`. Tickets, `docs/tasks.md`, the Code Rules and `agent-config.yml` live there. `<app>` is the current folder's name; the Dev Loop works only this App's Tickets.
+The session runs in the App folder `apps/<app>/`; the Project root is `../../`. Tickets and `docs/tasks.md` live there and are read and updated there. The Code Rules (`docs/code-rules/`), `agent-config.yml` and `scripts/` are in the App folder. `<app>` is the current folder's name; the Dev Loop works only this App's Tickets.
 
 Run in the main session: subagents cannot dispatch subagents. Dispatch each Agent in a fresh context, one after another; the reviewer never shares the dev's context. A runtime without subagents runs each Agent as a headless process with the same prompt.
 
-Everything you write into the Project (Ticket `Komentar`, `../../agent-config.yml` comments, the report) is in Indonesian. Skill text and code stay in English.
+Everything you write into the Project (Ticket `Komentar`, `agent-config.yml` comments, the report) is in Indonesian. Skill text and code stay in English.
 
 ## Steps
 
 With `max=N`, run steps 1–9 per Ticket, one Ticket per iteration, at most N. Claim only at step 4, never N up front. After each commit, re-list the eligible Tickets at step 1: the commit may have unblocked one. Stop early when none is left or on any halt.
 
 1. Pick the Ticket: the named one (first iteration only), else the lowest-ID `todo` Ticket whose blockers are all `done` (the `sync-task` rule). None → report that and stop. A named Ticket whose `Aplikasi` is another App → report that and stop.
-2. Agent Config. Read `../../agent-config.yml`. When it has no section for the App, this is first contact:
+2. Agent Config. Read `agent-config.yml`. When it has no section for the App, this is first contact:
    - Guess the Skeleton from the first heading of the App's `CLAUDE.md` and the manifest (`package.json`, `composer.json`, `go.mod`); none matches → the plain framework.
    - Propose the commands. go-bono: test `go test ./...`, coverage `go test -coverprofile=coverage.out ./internal/...`. node-bono: test `pnpm test`, coverage `pnpm exec c8 --reporter=lcov mocha --recursive test/`. laravel: test `php vendor/bin/phpunit`, coverage `php vendor/bin/phpunit --coverage-clover` (needs `pcov`). A plain framework: read the manifest and propose.
    - Show the Skeleton, both commands, the coverage report path, thresholds (`pass: 70`, `warn: 50`), `fix_rounds: 2` and `protected_branches` (`main`, `master`, `dev`, `staging`, `live`). Ask the user to confirm or edit. Write the section only after the answer. No answer → stop, write nothing.

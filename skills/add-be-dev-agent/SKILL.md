@@ -10,7 +10,7 @@ Run `node <this skill's folder>/install.mjs <app-root>`, where `<app-root>` is t
 
 The script refuses, and writes nothing, when the folder is not `apps/<app>/` of a Project, or the Project root (`../../`) lacks `docs/project.md` or `docs/tasks/`. Pass its message on and name opening the App folder, `project-setup` or `project-task` as the fix.
 
-Agents, Code Rules, `agent-config.yml` and `scripts/` go to the Project root. Skills go only into this App as `apps/<app>/skills/<name>/`, linked from its `.claude/skills/` and `.agents/skills/`, and listed in the App repo's `.git/info/exclude` so its `git status` stays clean. Other Apps are not touched: run this skill in each App that needs it.
+Everything goes into this App: the Agents in `.claude/agents/`, the skills in `skills/<name>/` (linked from `.claude/skills/` and `.agents/skills/`), the Code Rules in `docs/code-rules/`, `agent-config.yml` and `scripts/gate.mjs`. Each installed path is listed in the App repo's `.git/info/exclude` so its `git status` stays clean. The Project root and other Apps are never written: run this skill in each App that needs it.
 
 It writes only paths that do not exist; an edited file is never overwritten. To take a newer version, the team deletes the path and runs this skill again.
 

@@ -10,7 +10,7 @@ Arguments: the Ticket file, the dev report's changed-file list, and the Gate and
 
 Everything you write into the Project (commit messages, `Komentar`) is in Indonesian, except the commit type, trailer keys, IDs and the model name. Commit on the current branch. Stage files by name, never `git add -A` or `git add .`. Never push, never create a branch.
 
-The session runs in the App folder `apps/<app>/`; the Project root is `../../`. Tickets, `docs/tasks.md`, the Code Rules and `agent-config.yml` live there.
+The session runs in the App folder `apps/<app>/`; the Project root is `../../`. Tickets and `docs/tasks.md` live there and are read and updated there. The Code Rules (`docs/code-rules/`), `agent-config.yml` and `scripts/` are in the App folder.
 
 ## Message
 

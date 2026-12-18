@@ -39,18 +39,18 @@ Findings from the run:
 
 ## Re-check: skills per App (2026-12-18)
 
-Skills moved from the Project root `skills/` into the App the Installer runs in (`04275c0`, then limited to that one App). The table and the real run above predate it: they ran with the skills at the Project root and `dev-loop` opened there.
+Since `04275c0` and the fixes after it, an Installer runs in one App folder and writes everything there: Agents, skills, Code Rules, `agent-config.yml` and `scripts/gate.mjs`. The Project root is only checked; Tickets stay there. The table and the real run above predate it: they ran with everything at the Project root and `dev-loop` opened there.
 
 | AC | Result | How checked |
 |----|--------|-------------|
-| 1 | passed | Fixture with Apps `apps/api` (own git repo) and `apps/web`; the three Installers run from `apps/api/`. 4 Agents under `.claude/agents/`, 7 skills under `apps/api/skills/`, no `skills/` at the Project root, `apps/web/` left empty. `apps/api/.claude/skills/<name>` and `.agents/skills/<name>` link to `../../skills/<name>`. The App's `git status --short` is empty after install. Second run of each Installer: `Ditulis: -`. Also `test/install.test.mjs`. |
+| 1 | passed | Fixture with Apps `apps/api` (own git repo) and `apps/web`; the three Installers run from `apps/api/`. In `apps/api/`: 4 Agents under `.claude/agents/`, 7 skills under `skills/`, `docs/code-rules/` with `cr-001`..`cr-013`, `agent-config.yml`, `scripts/gate.mjs`; `.claude/skills/<name>` and `.agents/skills/<name>` link to `../../skills/<name>`. 48 paths in `.git/info/exclude`, `git status --short` empty. Every file outside `apps/` has the same checksum as before; `apps/web/` stays empty. Second run: `Ditulis: -`. Also `test/install.test.mjs`. |
 | 2 | passed | Installer run from the Project root: `Bukan folder App: jalankan dari apps/<app>/ di dalam Project.`, exit 1. |
 | 3 | passed | `add-dev-loop` run from `apps/web/`, where the other two have not run: `Jalankan dulu: add-be-dev-agent, add-code-review-agent.`, exit 1, although they ran in `apps/api/`. |
-| 4-13 | not re-run | The installed skills now run from `apps/<app>/` and reach Tickets, Code Rules and `agent-config.yml` through `../../`. No real `dev-loop` run has used them yet. |
+| 4-13 | not re-run | The installed skills now run from `apps/<app>/`: Code Rules, `agent-config.yml` and `scripts/` in the App, Tickets through `../../`. No real `dev-loop` run has used them yet. |
 
 `node --test`: 64 pass, 0 fail.
 
 Open:
 
-- Not checked: whether Claude Code opened in `apps/<app>/`, its own git repo, loads the Agents from the Project root `.claude/agents/`. `dev-loop` cannot dispatch them if it does not.
-- Projects installed before `04275c0` keep the old root `skills/` copies; delete them and run the Installers again.
+- Not checked by a real run: Claude Code opened in `apps/<app>/` should load the Agents from the App's own `.claude/agents/`.
+- Projects installed before `04275c0` keep the old root copies (`skills/`, `.claude/agents/`, `docs/code-rules/`, `agent-config.yml`, `scripts/gate.mjs`, `AGENTS.md` rows); delete them and run the Installers in each App.

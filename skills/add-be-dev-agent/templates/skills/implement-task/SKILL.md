@@ -7,7 +7,7 @@ description: Implement one claimed Ticket test-first under the Code Rules. Use a
 
 Argument: the claimed Ticket file (`Status: in-progress`). On a Fix Round, also the findings to fix; fix only those.
 
-The session runs in the App folder `apps/<app>/`; the Project root is `../../`. Tickets, `docs/tasks.md`, the Code Rules and `agent-config.yml` live there.
+The session runs in the App folder `apps/<app>/`; the Project root is `../../`. Tickets and `docs/tasks.md` live there and are read and updated there. The Code Rules (`docs/code-rules/`), `agent-config.yml` and `scripts/` are in the App folder.
 
 Text written into the Project (Ticket `Komentar`) is in Indonesian. Code, identifiers and test names are in English.
 
@@ -15,10 +15,10 @@ Text written into the Project (Ticket `Komentar`) is in Indonesian. Code, identi
 
 1. Read the Ticket in full. Its `Aplikasi` must name the current App; another App → halt.
 2. Read the App's `CLAUDE.md` and every governance file it names (usually `docs/governance/`). They apply as written.
-3. Read the Code Rules: list `../../docs/code-rules/`, then read `precedence.md`, every `cr-*.md`, the file in `skeleton/` for the App's Skeleton (or in `framework/` when the App has none), and the App's `CLAUDE.md` first heading to pick it. Never rely on rule names from memory; read the files present.
+3. Read the Code Rules: list `docs/code-rules/`, then read `precedence.md`, every `cr-*.md`, the file in `skeleton/` for the App's Skeleton (or in `framework/` when the App has none), and the App's `CLAUDE.md` first heading to pick it. Never rely on rule names from memory; read the files present.
 4. Halt (see below) before any edit if the Ticket needs a change to `../../contracts/` or `../../architectures/` (a new or changed operation or schema, or `Operasi Kontrak` naming one that does not exist), or if two Code Rules contradict and `precedence.md` does not settle it, or a rule's text cannot be applied to this Ticket.
 5. Plain CRUD in a `node-bono` or `laravel` App: use the Skeleton generator named in the App's `CLAUDE.md` (`sagara-new-bundle`, `sagara-new-resource`). Its output complies (ADR-0002). New business logic (`BR-NNN` beyond CRUD and field validation) goes into the added domain, application and infrastructure layers; the handler or controller only calls the use case. Never convert one style into the other.
-6. Domain and application code test-first: write one failing test, run it and see it fail, write the least code to pass, then refactor with the tests green. Repeat per behaviour. Use the App's test command from `../../agent-config.yml`, else from the App's `CLAUDE.md`.
+6. Domain and application code test-first: write one failing test, run it and see it fail, write the least code to pass, then refactor with the tests green. Repeat per behaviour. Use the App's test command from `agent-config.yml`, else from the App's `CLAUDE.md`.
 7. Map every `Kriteria Penerimaan` line to at least one test. A line with no test is not done: add the test, or halt if it cannot be tested.
 8. Write no comments except those `CR-010` allows. Touch only what the Ticket needs; never refactor untouched code.
 9. Run the App's full test suite. Red: fix and re-run. Red after an honest attempt: halt with the failing output.

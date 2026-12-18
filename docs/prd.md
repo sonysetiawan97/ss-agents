@@ -39,10 +39,10 @@ Non-goals:
    - `add-code-review-agent` installs `test-gate-agent` with `unit-test-gate` and `coverage-gate`, and `code-review-agent` with `code-review-task`.
    - `add-dev-loop` installs `dev-loop`, `dev-commit` and `commit-agent`, and refuses to run unless both other Installers have run.
 3. Every Installer and the Dev Loop refuse to run, naming `project-setup` or `project-task`, when `docs/project.md` or `docs/tasks/` is missing.
-4. An Installer runs in the App folder `apps/<app>/`. Skills are copied into that App only, as `apps/<app>/skills/<name>/`, reached from the App's `.claude/skills/<name>` and `.agents/skills/<name>` by symlink and listed in the App repo's `.git/info/exclude`. The Dev Loop runs with the App folder as the working directory and reads and updates Tickets in the Project root through `../../`. Agent definitions are copied into the Project's `.claude/agents/<name>.md`; Code Rules, `agent-config.yml` and `scripts/gate.mjs` stay in the Project root.
-5. Whichever Installer runs first writes `docs/code-rules/`; Code Rules shared by the dev and review agents exist once.
+4. An Installer runs in the App folder `apps/<app>/` and writes into that App only: skills as `skills/<name>/`, reached from `.claude/skills/<name>` and `.agents/skills/<name>` by symlink, Agent definitions as `.claude/agents/<name>.md`, Code Rules in `docs/code-rules/`, `agent-config.yml` and `scripts/gate.mjs`. Every installed path is listed in the App repo's `.git/info/exclude`. The Project root and other Apps are never written. The Dev Loop runs with the App folder as the working directory and reads and updates Tickets in the Project root through `../../`.
+5. Whichever Installer runs first in an App writes its `docs/code-rules/`; Code Rules shared by the dev and review agents exist once per App.
 6. An Installer writes only paths that do not exist yet and never overwrites a file the team has changed. To take a newer version, the team deletes the path and runs the Installer again.
-7. An Installer adds the rows it lacks to the `Peta Folder` table of the Project's `AGENTS.md`: `docs/code-rules/`, `agent-config.yml`, `.claude/agents/`.
+7. An Installer never edits `AGENTS.md`: the Project's is in the root, which it does not write, and the App's is tracked, so editing it would leave the App repo dirty.
 8. Default models in the Agent frontmatter: `be-dev-agent` `sonnet`, `test-gate-agent` `haiku`, `code-review-agent` `opus`, `commit-agent` `haiku`. Aliases, not pinned versions; the team may edit them.
 9. The Installers, `dev-loop` and `dev-commit` set `disable-model-invocation: true`. The Agents read their own skills by path.
 
@@ -106,7 +106,7 @@ Non-goals:
 
 ### Agent Config
 
-38. One `agent-config.yml` at the Project root, one section per App: Skeleton (or framework when none), test command, coverage command, thresholds, Fix Round limit, `protected_branches`.
+38. One `agent-config.yml` per App, in the App folder, with one section for the App: Skeleton (or framework when none), test command, coverage command, thresholds, Fix Round limit, `protected_branches`.
 39. Filled the first time the Dev Loop touches an App: it guesses the Skeleton from the first heading of `apps/<app>/CLAUDE.md` and the manifest, proposes commands, and writes them after the user confirms. Default commands:
     - go-bono: `go test ./...`; coverage `go test -coverprofile=coverage.out ./internal/...`.
     - node-bono: `pnpm test`; coverage `pnpm exec c8 --reporter=lcov mocha --recursive test/`.
