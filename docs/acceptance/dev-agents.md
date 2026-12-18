@@ -36,3 +36,20 @@ Findings from the run:
 - `precedence.md` puts node-bono layers at the App root, an App using `src/` contradicts it. Two Agents flagged it. A real `node-bono` App was not available to settle it.
 - The coverage command needs the `coverage/` folder to exist. `dev-loop`'s proposed commands for `node-bono` (`c8`), `go-bono` and `laravel` were not run here.
 - Not reproduced: three `FAIL`s in a row ending `blocked` (AC10, counter only).
+
+## Re-check: skills per App (2026-12-18)
+
+Skills moved from the Project root `skills/` into each App (`04275c0`). The table and the real run above predate it: they ran with the skills at the Project root and `dev-loop` opened there.
+
+| AC | Result | How checked |
+|----|--------|-------------|
+| 1 | passed | Fixture with App `apps/api` (own git repo), three Installers run. 4 Agents under `.claude/agents/`, 7 skills under `apps/api/skills/`, no `skills/` at the Project root. `apps/api/.claude/skills/<name>` and `.agents/skills/<name>` link to `../../skills/<name>`. The App's `git status --short` is empty after install. Second run of each Installer: `Ditulis: -`. Also `test/install.test.mjs`. |
+| 2 | passed | Same Project with `apps/api` removed: `apps/ tidak berisi App: clone repo App ke apps/<app>/ dulu.`, exit 1. |
+| 4-13 | not re-run | The installed skills now run from `apps/<app>/` and reach Tickets, Code Rules and `agent-config.yml` through `../../`. No real `dev-loop` run has used them yet. |
+
+`node --test`: 63 pass, 0 fail.
+
+Open:
+
+- Not checked: whether Claude Code opened in `apps/<app>/`, its own git repo, loads the Agents from the Project root `.claude/agents/`. `dev-loop` cannot dispatch them if it does not.
+- Projects installed before `04275c0` keep the old root `skills/` copies; delete them and run the Installers again.

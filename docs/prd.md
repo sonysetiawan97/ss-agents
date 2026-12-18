@@ -49,7 +49,7 @@ Non-goals:
 ### Tickets
 
 10. A Ticket is a `project-task` Ticket file; skills keep "task" in their names after the `docs/tasks/` path.
-11. `sync-task` takes Tickets from a folder (default `docs/tasks/dev/`), the count asked (default 1). Eligible: `Status: todo` and every Ticket in `Diblokir oleh` is `done`. Order: lowest ID first.
+11. `sync-task` takes Tickets from a folder (default `../../docs/tasks/dev/<app>/`, the current App's Tickets in the Project root), the count asked (default 1). Eligible: `Status: todo` and every Ticket in `Diblokir oleh` is `done`. Order: lowest ID first.
 12. Claiming a Ticket sets `Status: in-progress` and `Penanggung Jawab: be-dev-agent`, in the Ticket file and its `docs/tasks.md` row in the same edit.
 13. Status flow: `todo` → `in-progress` (claimed) → `review` (dev done) → `done` (passed and committed). FAIL returns it to `in-progress` for a Fix Round. A halt sets `blocked` with a dated `Komentar` giving the reason.
 14. On `done`, the Ticket gets a dated `Komentar`: each Gate's Verdict, coverage percentage, Fix Round count, the WARN list, and the App repo commit sha.
