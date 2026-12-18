@@ -1,6 +1,6 @@
 # ss-agents
 
-Installer skills that add dev agents to a `project-workflow` Project: Agents implement Tickets test-first, gate them, review them against Code Rules, and commit locally.
+Installer skills that add dev agents to a [`project-workflow`](https://github.com/sonysetiawan97/project-workflow) Project: Agents implement Tickets test-first, gate them, review them against Code Rules, and commit locally.
 
 Node is required: `npx skills add`, `install.mjs` and `gate.mjs` all run on it.
 
@@ -16,15 +16,27 @@ Each Installer writes only paths that do not exist, so an edited file survives a
 
 ## Install
 
-Run from the Project root, in this order. `add-dev-loop` refuses until the first two have run.
+`project-workflow` lives at https://github.com/sonysetiawan97/project-workflow. Create each Project from it first (`docs/project.md` and `docs/tasks/` come from its skills `project-setup` and `project-task`).
+
+The Dev Loop needs all three Installers, so install them into **every Project** you want to run it in. Installing in one Project does not cover another.
+
+Step 1, once per machine: install the three skills globally (drop `-g` to install into one Project only).
 
 ```
-npx skills add sonysetiawan97/ss-agents --skill add-be-dev-agent
-npx skills add sonysetiawan97/ss-agents --skill add-code-review-agent
-npx skills add sonysetiawan97/ss-agents --skill add-dev-loop
+npx skills add sonysetiawan97/ss-agents --skill add-be-dev-agent -g
+npx skills add sonysetiawan97/ss-agents --skill add-code-review-agent -g
+npx skills add sonysetiawan97/ss-agents --skill add-dev-loop -g
 ```
 
-Then ask the agent to run each skill. An Installer refuses a repo without `docs/project.md` (run `project-setup`) or `docs/tasks/` (run `project-task`).
+Installing a skill does not install the Agents. Step 2, for each Project: open the coding agent in the Project root and ask it to run the skills in this order (`add-dev-loop` refuses until the first two have run):
+
+```
+run skill add-be-dev-agent
+run skill add-code-review-agent
+run skill add-dev-loop
+```
+
+Each skill writes the Agents and files into that Project. An Installer refuses a repo without `docs/project.md` (run `project-setup`) or `docs/tasks/` (run `project-task`).
 
 ## Run the Dev Loop
 
