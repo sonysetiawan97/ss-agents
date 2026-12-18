@@ -18,7 +18,7 @@ Non-goals:
 - Runtimes other than Claude Code as a first-class target: other runtimes get a headless fallback only.
 - Pushing, merging, or opening a MR/PR. The Dev Loop only suggests a MR/PR to `dev`.
 - Refactoring existing code the Ticket does not touch.
-- Changing `contracts/` or `architectures/`: a Ticket that needs it halts.
+- Changing `contracts/`, `architectures/`, `glossary.md`, `docs/prd.md`, `docs/fsd.md`, or writing an ADR: a Ticket that needs it halts.
 
 ## Users / Actors
 
@@ -58,7 +58,7 @@ Non-goals:
 
 15. Work test-first (red → green → refactor) for domain and application code. Every `Kriteria Penerimaan` line maps to at least one test; the dev report lists the map.
 16. Read the App's `apps/<app>/CLAUDE.md` and the governance it names before writing code.
-17. Halt, never guess, when the Ticket needs a change to `contracts/` or `architectures/`, or a Code Rule is ambiguous: the Agent cannot ask the user.
+17. Halt, never guess, when the Ticket needs a change to `contracts/` or `architectures/`, conflicts with the Skeleton with no ADR settling it (`HALT: konflik arsitektur`, naming both files and lines), or a Code Rule is ambiguous: the Agent cannot ask the user. The Agent never writes an ADR and never edits Project root docs or the Skeleton's own docs and ADRs; in the Project it changes only the Ticket's `Status` and `Komentar` and `docs/tasks.md`. The Dev Loop halts when anything else in the Project changed.
 
 ### Code Rules
 
@@ -149,6 +149,6 @@ None. This repo holds skills (markdown and small scripts): no database tables, n
 ## Changelog
 
 <!-- newest first -->
-
+- **2026-12-18** — R17 and Non-goals: dev Agents never write ADRs or edit Project root docs or Skeleton docs; a Skeleton conflict halts as `konflik arsitektur`, and the Dev Loop halts on any other Project change. From the tech lead of poc-vms after Ticket `f-00-02`, where the Agent edited `data-model.md` and a node-bono ADR. Pairs with project-workflow ADR-0024.
 - **2026-12-17** — R39: node-bono coverage command uses `--reporter=lcov` instead of `json-summary`, so the three report formats `gate.mjs` reads stay lcov, clover and coverprofile as R27 states. Found while writing the spec.
 - **2026-12-17** — PRD created from the grilling session on dev agents for `project-workflow` Projects: three Installers, four Agents, Dev Loop with Fix Rounds and two-repo commits (ADR-0001), Code Rules `CR-001`–`CR-012` with Skeleton and framework rules, hybrid CA in node-bono and laravel (ADR-0002), Gates at 70/50 coverage. No companions: skills repo.

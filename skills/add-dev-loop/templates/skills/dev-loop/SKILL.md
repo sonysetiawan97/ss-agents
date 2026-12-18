@@ -29,7 +29,7 @@ With `max=N`, run steps 1–9 per Ticket, one Ticket per iteration, at most N. C
    - The App repo's branch is not in `protected_branches`. On a protected branch, suggest `feat/<ticket-id>-<slug>` (for example `feat/f-01-02-api-01-cancel-order`), create it in the App repo only when the user agrees, else stop.
    - Run the App's test command in the App folder. Red → stop and quote the output; the suite was red before this Ticket.
 4. Claim: read `skills/sync-task/SKILL.md` and follow it for this Ticket (count 1).
-5. Dispatch `be-dev-agent` with the Ticket file. In a Fix Round also pass the joined findings verbatim. Report `DONE` → continue (it sets `review`). `HALT: <reason>` → halt (below).
+5. Dispatch `be-dev-agent` with the Ticket file. In a Fix Round also pass the joined findings verbatim. Report `DONE` → check `git status --short` in `../../`: anything changed besides the Ticket file and `docs/tasks.md`, or a changed-file list naming the App's `CLAUDE.md`, `docs/governance/` or `docs/adr/`, → halt with `dokumen di luar Tiket diubah: <paths>`. Otherwise continue (it sets `review`). `HALT: <reason>` → halt (below).
 6. Dispatch `test-gate-agent` with the Ticket file and the changed-file list. Its Verdict is `FAIL` → skip step 7 and go to step 8.
 7. Only when tests are green: dispatch `code-review-agent` with the Ticket file and the dev report (changed-file list and the `Kriteria Penerimaan` → test map).
 8. Join the findings of both Agents. The overall Verdict is the worst: `FAIL` over `WARN` over `PASS`. `FAIL` → set `Status` to `in-progress` in the Ticket file and its `../../docs/tasks.md` row. Fix Rounds used < `fix_rounds` → count one Fix Round and go back to step 5 with the joined findings. Else (the third FAIL) → halt, quoting the findings.
