@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, statSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -13,7 +13,7 @@ const project = () => {
   cpSync(fixture, dir, { recursive: true });
   return dir;
 };
-const run = (dir) => spawnSync('node', [installer, dir], { encoding: 'utf8' });
+const run = (dir) => spawnSync('node', [installer, join(dir, 'apps/api')], { encoding: 'utf8' });
 const snapshot = (dir, rel = '') =>
   Object.fromEntries(
     readdirSync(join(dir, rel)).flatMap((n) => {
@@ -33,7 +33,7 @@ test('writes the be-dev-agent definition with model sonnet', () => {
   assert.match(agent, /^model: sonnet$/m);
 });
 
-test('writes the sync-task and implement-task skills into each App, linked from .claude/skills and .agents/skills, not the Project root', () => {
+test('writes the sync-task and implement-task skills into the App it runs in, linked from .claude/skills and .agents/skills, not the Project root', () => {
   const dir = installed();
   for (const s of ['sync-task', 'implement-task']) {
     assert.ok(existsSync(join(dir, `apps/api/skills/${s}/SKILL.md`)), s);
@@ -60,13 +60,19 @@ test('keeps the installed skills out of an App repo through .git/info/exclude, l
   assert.equal(readFileSync(join(app, '.git/info/exclude'), 'utf8'), exclude);
 });
 
-test('refuses a Project with no App under apps/, writing nothing', () => {
+test('installs skills only into the App it runs in, leaving another App untouched', () => {
   const dir = project();
-  spawnSync('rm', ['-rf', join(dir, 'apps/api')]);
+  mkdirSync(join(dir, 'apps/web'));
+  assert.equal(run(dir).status, 0);
+  assert.deepEqual(readdirSync(join(dir, 'apps/web')), []);
+});
+
+test('refuses a folder that is not apps/<app>/ of a Project, writing nothing', () => {
+  const dir = project();
   const before = snapshot(dir);
-  const r = run(dir);
+  const r = spawnSync('node', [installer, dir], { encoding: 'utf8' });
   assert.notEqual(r.status, 0);
-  assert.match(r.stderr, /apps\//);
+  assert.match(r.stderr, /apps\/<app>/);
   assert.deepEqual(snapshot(dir), before);
 });
 
@@ -133,7 +139,7 @@ test('installs the 13 Code Rules, precedence, 3 Skeleton and 3 framework files; 
 
 test('add-code-review-agent installs test-gate-agent, code-review-agent, unit-test-gate, code-review-task, coverage-gate and gate.mjs; second run changes nothing', () => {
   const dir = project();
-  const r = (d) => spawnSync('node', [join(import.meta.dirname, '..', 'skills', 'add-code-review-agent', 'install.mjs'), d], { encoding: 'utf8' });
+  const r = (d) => spawnSync('node', [join(import.meta.dirname, '..', 'skills', 'add-code-review-agent', 'install.mjs'), join(d, 'apps/api')], { encoding: 'utf8' });
   assert.equal(r(dir).status, 0);
   assert.match(readFileSync(join(dir, '.claude/agents/test-gate-agent.md'), 'utf8'), /^model: haiku$/m);
   assert.match(readFileSync(join(dir, '.claude/agents/code-review-agent.md'), 'utf8'), /^model: opus$/m);
@@ -146,7 +152,7 @@ test('add-code-review-agent installs test-gate-agent, code-review-agent, unit-te
 test('add-dev-loop stops naming each missing Installer, then installs idempotently', () => {
   const dir = project();
   const skills = join(import.meta.dirname, '..', 'skills');
-  const r = (name) => spawnSync('node', [join(skills, name, 'install.mjs'), dir], { encoding: 'utf8' });
+  const r = (name) => spawnSync('node', [join(skills, name, 'install.mjs'), join(dir, 'apps/api')], { encoding: 'utf8' });
   const before = snapshot(dir);
   let res = r('add-dev-loop');
   assert.notEqual(res.status, 0);

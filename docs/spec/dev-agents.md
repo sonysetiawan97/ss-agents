@@ -74,10 +74,10 @@ The developer ends with local commits, `done` Tickets with a review `Komentar` e
 
 ### Installer (`install.mjs`)
 
-- New decision from the spec seams: the file copying is done by a Node script, `install.mjs <project-root>`, that each Installer's SKILL.md runs. The model does not copy files. This makes idempotency and "never overwrite" checkable.
+- New decision from the spec seams: the file copying is done by a Node script, `install.mjs <app-root>`, that each Installer's SKILL.md runs. The model does not copy files. This makes idempotency and "never overwrite" checkable.
 - The script checks that the Project exists (R3), that the Dev Loop's prerequisite Installers have run (R2), writes only missing paths (R6), and adds the missing `AGENTS.md` `Peta Folder` rows (R7). It reports which paths it wrote and which it skipped.
 - Where it writes in the Project is fixed by R4, R5, R21, R22 and R38. `agent-config.yml` starts with no App sections; the Dev Loop fills them (R39).
-- Split by scope (R4): Agent definitions, Code Rules, `agent-config.yml` and `scripts/gate.mjs` go to the Project root once. The skills go into every folder under `apps/`, so the script refuses, writing nothing, when `apps/` holds no App. A new App gets its skills by running the Installers again.
+- Split by scope (R4): Agent definitions, Code Rules, `agent-config.yml` and `scripts/gate.mjs` go to the Project root once. The skills go only into the App the Installer runs in: the script takes the App folder `apps/<app>/` (the coding agent is opened there) and finds the Project root two levels up. It refuses, writing nothing, when the folder is not `apps/<app>/`. Each App that needs the Dev Loop runs the Installers itself; `add-dev-loop` checks the other two Installers' skills in that App.
 - Per App, each skill is linked as `.claude/skills/<name>` and `.agents/skills/<name>` (per-skill links, so an App's own `.claude/skills/` folder is kept) and listed in the App repo's `.git/info/exclude`. Not `.gitignore`: editing it would leave the App repo dirty and fail the Dev Loop preflight. An App that is not its own git repo is reported and left unexcluded.
 
 ### Agents and skills
@@ -119,7 +119,7 @@ The developer ends with local commits, `done` Tickets with a review `Komentar` e
   - Covers files outside domain and application being ignored by coverage.
 - **Seam B, `install.mjs` CLI.** A fixture Project folder shaped like `project-setup` output, plus a non-Project folder.
   - Covers AC1: files written, skills in each App and not the Project root, their links and `.git/info/exclude` lines with the App's `git status` left clean, second run changes nothing, an edited Code Rule survives a re-run.
-  - Covers the refusal of a Project with no App under `apps/`.
+  - Covers installing into the App it runs in only, another App untouched, and the refusal of a folder that is not `apps/<app>/`.
   - Covers AC2 (refuses a non-Project), AC3 (`add-dev-loop` names the missing Installer), and the `AGENTS.md` rows added once.
   - Covers AC14 at the file level: Code Rules are plain files the skills list, not names baked into a skill.
 - **Seam C, drift test.** Fails when any Installer's copy of a `shared/` file differs.

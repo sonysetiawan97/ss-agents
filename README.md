@@ -12,7 +12,7 @@ Node is required: `npx skills add`, `install.mjs` and `gate.mjs` all run on it.
 | `add-code-review-agent` | `test-gate-agent`, `code-review-agent`, skills `unit-test-gate`, `coverage-gate` and `code-review-task`, plus the shared Code Rules and `gate.mjs` when missing |
 | `add-dev-loop` | `commit-agent`, skills `dev-loop` and `dev-commit` |
 
-Agents, Code Rules, `agent-config.yml` and `scripts/gate.mjs` go to the Project root. Skills go into every App under `apps/`: `apps/<app>/skills/<name>/`, linked from `apps/<app>/.claude/skills/` and `.agents/skills/`, and listed in the App repo's `.git/info/exclude` so they stay out of its commits. Tickets stay in the Project root (`docs/tasks/`, `docs/tasks.md`); the skills read and update them there through `../../`. Add an App later: run the Installers again.
+Agents, Code Rules, `agent-config.yml` and `scripts/gate.mjs` go to the Project root. Skills go only into the App the Installer runs in: `apps/<app>/skills/<name>/`, linked from `apps/<app>/.claude/skills/` and `.agents/skills/`, and listed in the App repo's `.git/info/exclude` so they stay out of its commits. Tickets stay in the Project root (`docs/tasks/`, `docs/tasks.md`); the skills read and update them there through `../../`. Other Apps are not touched: run the Installers in each App that needs them.
 
 Each Installer writes only paths that do not exist, so an edited file survives a re-run. To take a newer version, delete the path and run the Installer again. Each one also adds its `Peta Folder` rows to `AGENTS.md`.
 
@@ -30,7 +30,7 @@ npx skills add sonysetiawan97/ss-agents --skill add-code-review-agent -g
 npx skills add sonysetiawan97/ss-agents --skill add-dev-loop -g
 ```
 
-Installing a skill does not install the Agents. Step 2, for each Project: open the coding agent in the Project root and ask it to run the skills in this order (`add-dev-loop` refuses until the first two have run):
+Installing a skill does not install the Agents. Step 2, for each App: open the coding agent in the App folder `apps/<app>/` and ask it to run the skills in this order (`add-dev-loop` refuses until the first two have run):
 
 ```
 run skill add-be-dev-agent
@@ -38,7 +38,7 @@ run skill add-code-review-agent
 run skill add-dev-loop
 ```
 
-Each skill writes the Agents and files into that Project. An Installer refuses a repo without `docs/project.md` (run `project-setup`), `docs/tasks/` (run `project-task`), or an App under `apps/` (clone it there first).
+Each skill writes the skills into that App, and the Agents and shared files into the Project root once. An Installer refuses a folder that is not `apps/<app>/` of a Project, or a Project without `docs/project.md` (run `project-setup`) or `docs/tasks/` (run `project-task`).
 
 ## Run the Dev Loop
 

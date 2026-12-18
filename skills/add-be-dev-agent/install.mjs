@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// Usage: node install.mjs <project-root>. Copies ./templates into the Project, writing only paths that do not exist.
-// templates/skills/ goes into every App under apps/ instead, git-excluded there; the rest goes to the Project root.
+// Usage: node install.mjs <app-root>, run from the App folder apps/<app>/ of a Project. Writes only paths that do not exist.
+// templates/skills/ goes into that App, git-excluded there; the rest goes to the Project root two levels up.
 import { existsSync, lstatSync, realpathSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync, copyFileSync, appendFileSync, symlinkSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { dirname, join, relative, resolve } from 'node:path';
+import { basename, dirname, join, relative, resolve } from 'node:path';
 
 const templates = join(import.meta.dirname, 'templates');
 // Template folders whose Project path differs from their template path.
@@ -15,21 +15,19 @@ const rows = [
   ['.claude/agents/', 'definisi Agent', 'skill `add-*-agent`'],
 ];
 
-const root = process.argv[2];
-if (!root) fail('Usage: node install.mjs <project-root>');
+if (!process.argv[2]) fail('Usage: node install.mjs <app-root>');
+const appDir = resolve(process.argv[2]);
+if (basename(dirname(appDir)) !== 'apps') fail('Bukan folder App: jalankan dari apps/<app>/ di dalam Project.');
+const root = dirname(dirname(appDir));
+const app = relative(root, appDir);
 
 if (!existsSync(join(root, 'docs/project.md'))) fail('docs/project.md tidak ada: jalankan project-setup dulu.');
 if (!existsSync(join(root, 'docs/tasks'))) fail('docs/tasks/ tidak ada: jalankan project-task dulu.');
 
-const apps = existsSync(join(root, 'apps'))
-  ? readdirSync(join(root, 'apps')).filter((n) => statSync(join(root, 'apps', n)).isDirectory()).map((n) => `apps/${n}`)
-  : [];
-if (!apps.length) fail('apps/ tidak berisi App: clone repo App ke apps/<app>/ dulu.');
-
-// Optional requires.json maps an Installer name to a path it must have installed; stops before any write.
+// Optional requires.json maps an Installer name to an App path it must have installed; stops before any write.
 const requiresFile = join(import.meta.dirname, 'requires.json');
 if (existsSync(requiresFile)) {
-  const missing = Object.entries(JSON.parse(readFileSync(requiresFile, 'utf8'))).filter(([, p]) => !existsSync(join(root, p)));
+  const missing = Object.entries(JSON.parse(readFileSync(requiresFile, 'utf8'))).filter(([, p]) => !existsSync(join(appDir, p)));
   if (missing.length) fail(`Jalankan dulu: ${missing.map(([n]) => n).join(', ')}.`);
 }
 
@@ -44,16 +42,14 @@ function copyTemplates(wrote, skipped) {
   for (const file of walk(templates)) {
     const rel = relative(templates, file);
     const [top, ...rest] = rel.split('/');
-    const targets = top === 'skills' ? apps.map((app) => join(app, rel)) : [join(destination[top] ?? top, ...rest)];
-    for (const target of targets) {
-      if (existsSync(join(root, target))) {
-        skipped.push(target);
-        continue;
-      }
-      mkdirSync(dirname(join(root, target)), { recursive: true });
-      copyFileSync(file, join(root, target));
-      wrote.push(target);
+    const target = top === 'skills' ? join(app, rel) : join(destination[top] ?? top, ...rest);
+    if (existsSync(join(root, target))) {
+      skipped.push(target);
+      continue;
     }
+    mkdirSync(dirname(join(root, target)), { recursive: true });
+    copyFileSync(file, join(root, target));
+    wrote.push(target);
   }
 }
 
@@ -61,25 +57,22 @@ function copyTemplates(wrote, skipped) {
 // through .git/info/exclude, so the App's git status stays clean for the Dev Loop preflight.
 function linkAppSkills(wrote, skipped) {
   if (!existsSync(join(templates, 'skills'))) return;
-  const skills = readdirSync(join(templates, 'skills'));
-  for (const app of apps) {
-    const ignore = [];
-    for (const name of skills) {
-      ignore.push(`/skills/${name}/`);
-      for (const dir of ['.claude/skills', '.agents/skills']) {
-        const link = join(app, dir, name);
-        ignore.push(`/${dir}/${name}`);
-        if (lstatExists(join(root, link))) {
-          skipped.push(link);
-          continue;
-        }
-        mkdirSync(join(root, app, dir), { recursive: true });
-        symlinkSync(`../../skills/${name}`, join(root, link));
-        wrote.push(link);
+  const ignore = [];
+  for (const name of readdirSync(join(templates, 'skills'))) {
+    ignore.push(`/skills/${name}/`);
+    for (const dir of ['.claude/skills', '.agents/skills']) {
+      const link = join(app, dir, name);
+      ignore.push(`/${dir}/${name}`);
+      if (lstatExists(join(root, link))) {
+        skipped.push(link);
+        continue;
       }
+      mkdirSync(join(root, app, dir), { recursive: true });
+      symlinkSync(`../../skills/${name}`, join(root, link));
+      wrote.push(link);
     }
-    excludeFromGit(app, ignore, wrote);
   }
+  excludeFromGit(ignore, wrote);
 }
 
 function lstatExists(p) {
@@ -91,8 +84,8 @@ function lstatExists(p) {
   }
 }
 
-function excludeFromGit(app, lines, wrote) {
-  const dir = realpathSync(join(root, app));
+function excludeFromGit(lines, wrote) {
+  const dir = realpathSync(appDir);
   const r = spawnSync('git', ['-C', dir, 'rev-parse', '--show-toplevel', '--git-path', 'info/exclude'], { encoding: 'utf8' });
   const [top, path] = r.stdout.trim().split('\n');
   if (r.status !== 0 || realpathSync(top) !== dir) {

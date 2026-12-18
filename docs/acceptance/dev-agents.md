@@ -39,15 +39,16 @@ Findings from the run:
 
 ## Re-check: skills per App (2026-12-18)
 
-Skills moved from the Project root `skills/` into each App (`04275c0`). The table and the real run above predate it: they ran with the skills at the Project root and `dev-loop` opened there.
+Skills moved from the Project root `skills/` into the App the Installer runs in (`04275c0`, then limited to that one App). The table and the real run above predate it: they ran with the skills at the Project root and `dev-loop` opened there.
 
 | AC | Result | How checked |
 |----|--------|-------------|
-| 1 | passed | Fixture with App `apps/api` (own git repo), three Installers run. 4 Agents under `.claude/agents/`, 7 skills under `apps/api/skills/`, no `skills/` at the Project root. `apps/api/.claude/skills/<name>` and `.agents/skills/<name>` link to `../../skills/<name>`. The App's `git status --short` is empty after install. Second run of each Installer: `Ditulis: -`. Also `test/install.test.mjs`. |
-| 2 | passed | Same Project with `apps/api` removed: `apps/ tidak berisi App: clone repo App ke apps/<app>/ dulu.`, exit 1. |
+| 1 | passed | Fixture with Apps `apps/api` (own git repo) and `apps/web`; the three Installers run from `apps/api/`. 4 Agents under `.claude/agents/`, 7 skills under `apps/api/skills/`, no `skills/` at the Project root, `apps/web/` left empty. `apps/api/.claude/skills/<name>` and `.agents/skills/<name>` link to `../../skills/<name>`. The App's `git status --short` is empty after install. Second run of each Installer: `Ditulis: -`. Also `test/install.test.mjs`. |
+| 2 | passed | Installer run from the Project root: `Bukan folder App: jalankan dari apps/<app>/ di dalam Project.`, exit 1. |
+| 3 | passed | `add-dev-loop` run from `apps/web/`, where the other two have not run: `Jalankan dulu: add-be-dev-agent, add-code-review-agent.`, exit 1, although they ran in `apps/api/`. |
 | 4-13 | not re-run | The installed skills now run from `apps/<app>/` and reach Tickets, Code Rules and `agent-config.yml` through `../../`. No real `dev-loop` run has used them yet. |
 
-`node --test`: 63 pass, 0 fail.
+`node --test`: 64 pass, 0 fail.
 
 Open:
 

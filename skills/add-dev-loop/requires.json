@@ -1,4 +1,4 @@
 {
-  "add-be-dev-agent": ".claude/agents/be-dev-agent.md",
-  "add-code-review-agent": ".claude/agents/code-review-agent.md"
+  "add-be-dev-agent": "skills/implement-task/SKILL.md",
+  "add-code-review-agent": "skills/code-review-task/SKILL.md"
 }

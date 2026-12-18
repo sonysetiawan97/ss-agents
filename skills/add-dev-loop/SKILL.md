@@ -6,13 +6,13 @@ disable-model-invocation: true
 
 # Add dev-loop
 
-Run `node <this skill's folder>/install.mjs <project-root>`, with the Project root as the current directory unless the user names another. Do not copy files yourself.
+Run `node <this skill's folder>/install.mjs <app-root>`, where `<app-root>` is the current directory: the App folder `apps/<app>/` of a Project, unless the user names another App folder. Do not copy files yourself.
 
-The script refuses, and writes nothing, when `docs/project.md` or `docs/tasks/` is missing, or `apps/` holds no App. Pass its message on and name `project-setup`, `project-task`, or cloning the App into `apps/<app>/` as the fix.
+The script refuses, and writes nothing, when the folder is not `apps/<app>/` of a Project, or the Project root (`../../`) lacks `docs/project.md` or `docs/tasks/`. Pass its message on and name opening the App folder, `project-setup` or `project-task` as the fix.
 
-Agents, Code Rules, `agent-config.yml` and `scripts/` go to the Project root. Skills go into every App as `apps/<app>/skills/<name>/`, linked from its `.claude/skills/` and `.agents/skills/`, and listed in the App repo's `.git/info/exclude` so its `git status` stays clean. A new App: run this skill again.
+Agents, Code Rules, `agent-config.yml` and `scripts/` go to the Project root. Skills go only into this App as `apps/<app>/skills/<name>/`, linked from its `.claude/skills/` and `.agents/skills/`, and listed in the App repo's `.git/info/exclude` so its `git status` stays clean. Other Apps are not touched: run this skill in each App that needs it.
 
-It also refuses until `add-be-dev-agent` and `add-code-review-agent` have run, and names the one that is missing. Tell the user to run it first.
+It also refuses until `add-be-dev-agent` and `add-code-review-agent` have run in this App, and names the one that is missing. Tell the user to run it first.
 
 It writes only paths that do not exist; an edited file is never overwritten. To take a newer version, the team deletes the path and runs this skill again.
 
