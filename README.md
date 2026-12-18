@@ -20,9 +20,9 @@ Each Installer writes only paths that do not exist, so an edited file survives a
 
 `project-workflow` lives at https://github.com/sonysetiawan97/project-workflow. Create each Project from it first (`docs/project.md` and `docs/tasks/` come from its skills `project-setup` and `project-task`).
 
-The Dev Loop needs all three Installers, so install them into **every Project** you want to run it in. Installing in one Project does not cover another.
+The Dev Loop needs all three Installers, so run them in **every App** you want to run it in. Running them in one App does not cover another.
 
-Step 1, once per machine: install the three skills globally (drop `-g` to install into one Project only).
+Step 1, once per machine: install the three skills globally (drop `-g` to install into the current folder only).
 
 ```
 npx skills add sonysetiawan97/ss-agents --skill add-be-dev-agent -g
@@ -39,6 +39,8 @@ run skill add-dev-loop
 ```
 
 Each skill writes its files into that App only. An Installer refuses a folder that is not `apps/<app>/` of a Project, or a Project without `docs/project.md` (run `project-setup`) or `docs/tasks/` (run `project-task`).
+
+Upgrading from a version that installed into the Project root: delete the root copies (`skills/`, `.claude/agents/`, `docs/code-rules/`, `agent-config.yml`, `scripts/gate.mjs` and the `AGENTS.md` Peta Folder rows), then run the three Installers in each App.
 
 ## Run the Dev Loop
 
