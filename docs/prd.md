@@ -39,7 +39,7 @@ Non-goals:
    - `add-code-review-agent` installs `test-gate-agent` with `unit-test-gate` and `coverage-gate`, and `code-review-agent` with `code-review-task`.
    - `add-dev-loop` installs `dev-loop`, `dev-commit` and `commit-agent`, and refuses to run unless both other Installers have run.
 3. Every Installer and the Dev Loop refuse to run, naming `project-setup` or `project-task`, when `docs/project.md` or `docs/tasks/` is missing.
-4. Skills are copied into the Project's `skills/<name>/`, which `.claude/skills` and `.agents/skills` both reach by symlink. Agent definitions are copied into `.claude/agents/<name>.md`.
+4. Skills are copied into every App as `apps/<app>/skills/<name>/`, reached from the App's `.claude/skills/<name>` and `.agents/skills/<name>` by symlink and listed in the App repo's `.git/info/exclude`. The Dev Loop runs with the App folder as the working directory and reads and updates Tickets in the Project root through `../../`. Agent definitions are copied into the Project's `.claude/agents/<name>.md`; Code Rules, `agent-config.yml` and `scripts/gate.mjs` stay in the Project root.
 5. Whichever Installer runs first writes `docs/code-rules/`; Code Rules shared by the dev and review agents exist once.
 6. An Installer writes only paths that do not exist yet and never overwrites a file the team has changed. To take a newer version, the team deletes the path and runs the Installer again.
 7. An Installer adds the rows it lacks to the `Peta Folder` table of the Project's `AGENTS.md`: `docs/code-rules/`, `agent-config.yml`, `.claude/agents/`.
@@ -118,7 +118,7 @@ Non-goals:
 
 ## Acceptance Criteria
 
-1. In a fresh `project-setup` Project, running the three Installers writes the Agents under `.claude/agents/`, the skills under `skills/`, `docs/code-rules/` with `CR-001`–`CR-012`, and the `AGENTS.md` rows; running them a second time changes no file.
+1. In a fresh `project-setup` Project, running the three Installers writes the Agents under `.claude/agents/`, the skills under each `apps/<app>/skills/`, `docs/code-rules/` with `CR-001`–`CR-012`, and the `AGENTS.md` rows; running them a second time changes no file.
 2. Running any Installer outside a `project-workflow` Project stops with a message naming `project-setup`.
 3. `add-dev-loop` before `add-be-dev-agent` and `add-code-review-agent` stops and names the missing Installer.
 4. With two `todo` Tickets where the second is blocked by the first, `dev-loop max=2` commits both in order, each in two commits (App repo and Project repo), and both end `done` with a `Komentar`.
